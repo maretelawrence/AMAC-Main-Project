@@ -3,17 +3,18 @@
 amac-frontend/
 
 app/
-Controllers/
-BaseController.php
-AuthController.php
-BuyerController.php
-ExporterController.php
-AdminController.php
-ProductController.php
-NegotiationController.php
-AuctionController.php
-DocumentController.php
-DashboardController.php
+
+    Controllers/
+      BaseController.php
+      AuthController.php
+      BuyerController.php
+      ExporterController.php
+      AdminController.php
+      ProductController.php
+      NegotiationController.php
+      AuctionController.php
+      DocumentController.php
+      DashboardController.php
 
     Models/
       User.php
