@@ -31,14 +31,15 @@
     <link rel="stylesheet" href="<?= $base_url ?>/public/css/landing/style.css">
     <link rel="stylesheet" href="<?= $base_url ?>/public/css/landing/responsive.css">
 
-   <style>
-    .slick-prev, .slick-next {
-    display: block !important;
-    z-index: 9999;
-    color: #fff; /* or whatever color you need */
-}
-
-   </style>
+    <style>
+        .slick-prev,
+        .slick-next {
+            display: block !important;
+            z-index: 9999;
+            color: #fff;
+            /* or whatever color you need */
+        }
+    </style>
     <script src="<?= $base_url ?>/public/js/landing/vendor/modernizr-2.8.3-respond-1.4.2.min.js"></script>
 </head>
 
@@ -128,10 +129,15 @@
                     <ul class="nav navbar-nav navbar-right">
                         <li><a href="#home">Home</a></li>
                         <li><a href="#features">About</a></li>
-                        <li><a href="#business">Service</a></li>
-                        <li><a href="#work">Portfolio</a></li>
-                        <li><a href="#test">Blog</a></li>
+
+
+
                         <li><a href="#contact">Contact</a></li>
+                        <!-- login -->
+                        <li><a href="#contact">Login</a></li>
+
+
+
                     </ul>
                 </div><!-- /.navbar-collapse -->
             </div>
@@ -148,50 +154,50 @@
                         <div class="col-md-12">
                             <div class="hello_slid">
                                 <div class="slid_item">
-                                    <div class="home_text ">
-                                        <h2 class="text-white">Welcome to <strong>Made</strong></h2>
-                                        <h1 class="text-white">We Do Business All Of Time</h1>
-                                        <h3 class="text-white">- We Create a <strong>Concept</strong> into The Market -
-                                        </h3>
+                                    <div class="home_text">
+                                        <h2 class="text-white">Welcome to <strong>AMAC Marketplace</strong></h2>
+                                        <h1 class="text-white">Digitizing Agricultural Trade <br /> End-to-End</h1>
+                                        <h3 class="text-white">- From Farm to Export, Streamlining Sourcing, Logistics,
+                                            and Financing -</h3>
                                     </div>
 
                                     <div class="home_btns m-top-40">
-                                        <a href="" class="btn btn-primary m-top-20">Buy Now</a>
-                                        <a href="" class="btn btn-default m-top-20">Take a Tour</a>
+                                        <a href="#features" class="btn btn-primary m-top-20">Learn More</a>
+                                        <a href="#contact" class="btn btn-default m-top-20">Login</a>
                                     </div>
                                 </div><!-- End off slid item -->
+
                                 <div class="slid_item">
-                                    <div class="home_text ">
-                                        <h2 class="text-white">Welcome to <strong>Made</strong></h2>
-                                        <h1 class="text-white">We Do Business All Of Time</h1>
-                                        <h3 class="text-white">- We Create a <strong>Concept</strong> into The Market -
-                                        </h3>
+                                    <div class="home_text">
+                                        <h2 class="text-white">Empowering Farmers and Buyers</h2>
+                                        <h1 class="text-white">Structured Trading and Transparent <br /> Workflows</h1>
+                                        <h3 class="text-white">Traceability, Quality Verification, and Financing in
+                                            One Platform -</h3>
                                     </div>
 
                                     <div class="home_btns m-top-40">
-                                        <a href="" class="btn btn-primary m-top-20">Buy Now</a>
-                                        <a href="" class="btn btn-default m-top-20">Take a Tour</a>
+                                        <a href="#features" class="btn btn-primary m-top-20">Explore Services</a>
+                                        <a href="#contact" class="btn btn-default m-top-20">login</a>
                                     </div>
                                 </div><!-- End off slid item -->
+
                                 <div class="slid_item">
-                                    <div class="home_text ">
-                                        <h2 class="text-white">Welcome to <strong>Made</strong></h2>
-                                        <h1 class="text-white">We Do Business All Of Time</h1>
-                                        <h3 class="text-white">- We Create a <strong>Concept</strong> into The Market -
-                                        </h3>
+                                    <div class="home_text">
+                                        <h2 class="text-white">Connecting Stakeholders Seamlessly</h2>
+                                        <h1 class="text-white">Farmers, Processors, Logistics, and <br /> Financiers
+                                        </h1>
+                                        <h3 class="text-white">- Efficient, Risk-Free, and Fully Integrated Agricultural
+                                            Trading -</h3>
                                     </div>
 
                                     <div class="home_btns m-top-40">
-                                        <a href="" class="btn btn-primary m-top-20">Buy Now</a>
-                                        <a href="" class="btn btn-default m-top-20">Take a Tour</a>
+                                        <a href="#features" class="btn btn-primary m-top-20">Learn How</a>
+                                        <a href="#contact" class="btn btn-default m-top-20">Login</a>
                                     </div>
                                 </div><!-- End off slid item -->
                             </div>
                         </div>
-
                     </div>
-
-
                 </div><!--End off row-->
             </div><!--End off container -->
         </section> <!--End off Home Sections-->
@@ -209,9 +215,9 @@
                                     <i class="fa fa-thumbs-o-up"></i>
                                 </div>
                                 <div class="f_item_text">
-                                    <h3>Best Quality Design</h3>
-                                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit pellentesque eleifend
-                                        in sit amet mattis volutpat rhoncus.</p>
+                                    <h3>End-to-End Trade Workflow</h3>
+                                    <p>Digitizing sourcing, processing, quality verification, and export of agricultural
+                                        commodities for maximum efficiency and traceability.</p>
                                 </div>
                             </div>
                         </div>
@@ -221,9 +227,9 @@
                                     <i class="fa fa-tablet"></i>
                                 </div>
                                 <div class="f_item_text">
-                                    <h3>Responsive Design</h3>
-                                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit pellentesque eleifend
-                                        in sit amet mattis volutpat rhoncus.</p>
+                                    <h3>Integrated Platform</h3>
+                                    <p>Connecting farmers, processors, logistics providers, financiers, and AMAC
+                                        operations in a single, seamless ecosystem.</p>
                                 </div>
                             </div>
                         </div>
@@ -233,9 +239,9 @@
                                     <i class="fa fa-sliders"></i>
                                 </div>
                                 <div class="f_item_text">
-                                    <h3>Easy to Customize</h3>
-                                    <p>Lorem ipsum dolor sit amet consectetur adipiscing elit pellentesque eleifend
-                                        in sit amet mattis volutpat rhoncus.</p>
+                                    <h3>Structured Trading & Financing</h3>
+                                    <p>Supporting auctions, negotiation workflows, warehouse receipt financing, and
+                                        real-time payment settlements for safe and transparent trade.</p>
                                 </div>
                             </div>
                         </div>
@@ -256,19 +262,22 @@
                                 <div class="business_items text-center">
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg" alt="" />
+                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                                alt="AMAC Marketplace Overview" />
                                         </div>
                                     </div>
 
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg" alt="" />
+                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                                alt="End-to-End Trading" />
                                         </div>
                                     </div>
 
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg" alt="" />
+                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                                alt="Financing and Logistics" />
                                         </div>
                                     </div>
                                 </div>
@@ -277,22 +286,29 @@
 
                         <div class="col-md-6">
                             <div class="business_item sm-m-top-50">
-                                <h2 class="text-uppercase"><strong>Made</strong> is Template For Business</h2>
+                                <h2 class="text-uppercase"><strong>AMAC</strong> Marketplace: Streamlined Agricultural
+                                    Trade</h2>
                                 <ul>
-                                    <li><i class="fa fa-arrow-circle-right"></i> Clean & Modern Design</li>
-                                    <li><i class="fa  fa-arrow-circle-right"></i> Fully Responsive</li>
-                                    <li><i class="fa  fa-arrow-circle-right"></i> Google Fonts</li>
+                                    <li><i class="fa fa-arrow-circle-right"></i> End-to-End Trade Lifecycle Management
+                                    </li>
+                                    <li><i class="fa fa-arrow-circle-right"></i> Real-Time Logistics & Financing
+                                        Integration</li>
+                                    <li><i class="fa fa-arrow-circle-right"></i> Transparent Auctions & Negotiations
+                                    </li>
                                 </ul>
-                                <p class="m-top-20">Lorem ipsum dolor sit amet, consectetur adipiscing elit pellentesque
-                                    eleifend in mi
-                                    sit amet mattis suspendisse ac ligula volutpat nisl rhoncus sagittis cras suscipit
-                                    lacus quis erat malesuada lobortis eiam dui magna volutpat commodo eget pretium
-                                    vitae
-                                    elit etiam luctus risus urna in malesuada ante convallis.</p>
+                                <p class="m-top-20">
+                                    AMAC Marketplace unifies farmers, processors, cooperatives, financiers, and
+                                    logistics providers
+                                    in a single platform. From supplier onboarding and commodity grading to warehouse
+                                    receipt
+                                    financing and export settlement, the platform ensures efficiency, traceability, and
+                                    reliable
+                                    trade execution for Kenya’s agricultural commodities.
+                                </p>
 
                                 <div class="business_btn">
-                                    <a href="https://bootstrapthemes.co" class="btn btn-default m-top-20">Read More</a>
-                                    <a href="" class="btn btn-primary m-top-20">Buy Now</a>
+                                    <a href="" class="btn btn-default m-top-20">Learn More</a>
+                                    <a href="" class="btn btn-primary m-top-20">Get Started</a>
                                 </div>
 
                             </div>
@@ -301,15 +317,17 @@
                 </div>
             </div>
         </section><!-- End off Business section -->
+        <!-- End off Business section -->
 
 
+        <!--product section-->
         <!--product section-->
         <section id="product" class="product">
             <div class="container">
                 <div class="main_product roomy-80">
                     <div class="head_title text-center fix">
-                        <h2 class="text-uppercase">What Client Say</h2>
-                        <h5>Clean and Modern design is our best specialist</h5>
+                        <h2 class="text-uppercase">Our Main Products</h2>
+                        <h5>Explore the key agricultural commodities on AMAC Marketplace</h5>
                     </div>
 
                     <div id="carousel-example-generic" class="carousel slide" data-ride="carousel">
@@ -336,8 +354,8 @@
                                                     </div>
                                                 </div>
                                                 <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
+                                                    <h5>Coffee</h5>
+                                                    <h6>- Premium Export Grade</h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -352,8 +370,8 @@
                                                     </div>
                                                 </div>
                                                 <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
+                                                    <h5>Tea</h5>
+                                                    <h6>- Fresh Leaf Selection</h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -368,8 +386,8 @@
                                                     </div>
                                                 </div>
                                                 <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
+                                                    <h5>Maize</h5>
+                                                    <h6>- High-Quality Grain</h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -384,8 +402,8 @@
                                                     </div>
                                                 </div>
                                                 <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
+                                                    <h5>Sugarcane</h5>
+                                                    <h6>- Bulk Supply</h6>
                                                 </div>
                                             </div>
                                         </div>
@@ -393,148 +411,7 @@
                                 </div>
                             </div>
 
-                            <div class="item">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img1.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img1.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img2.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img2.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img3.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img3.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing//work-img4.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img4.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="item">
-                                <div class="container">
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img1.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img1.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img2.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/images/work-img2.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing//work-img3.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/images/work-img3.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="port_item xs-m-top-30">
-                                                <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img4.jpg"
-                                                        alt="" />
-                                                    <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img4.jpg"
-                                                            class="popup-img">+</a>
-                                                    </div>
-                                                </div>
-                                                <div class="port_caption m-top-20">
-                                                    <h5>Your Work Title</h5>
-                                                    <h6>- Graphic Design</h6>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
+                            <!-- Repeat the same text updates for other carousel items if needed -->
                         </div>
 
                         <!-- Controls -->
@@ -556,6 +433,7 @@
 
 
 
+
         <!--Test section-->
         <section id="test" class="test bg-grey roomy-60 fix">
             <div class="container">
@@ -564,8 +442,8 @@
 
                         <div class="col-md-12 col-sm-12 col-xs-12">
                             <div class="head_title text-center fix">
-                                <h2 class="text-uppercase">What Client Say</h2>
-                                <h5>Clean and Modern design is our best specialist</h5>
+                                <h2 class="text-uppercase">Platform Highlights</h2>
+                                <h5>Key features and benefits of using AMAC Marketplace</h5>
                             </div>
                         </div>
 
@@ -578,12 +456,11 @@
                                 </div>
 
                                 <div class="item_text">
-                                    <h5>Sarah Smith</h5>
-                                    <h6>envato.com</h6>
+                                    <h5>Efficient Trading</h5>
+                                    <h6>Structured Auctions & Negotiations</h6>
 
-                                    <p>Natus voluptatum enim quod necessitatibus quis
-                                        expedita harum provident eos obcaecati id culpa
-                                        corporis molestias.</p>
+                                    <p>AMAC Marketplace streamlines agricultural trading with transparent auctions and
+                                        direct buyer-seller negotiations, ensuring fair prices and faster deals.</p>
                                 </div>
                             </div>
                         </div>
@@ -597,15 +474,16 @@
                                 </div>
 
                                 <div class="item_text">
-                                    <h5>Sarah Smith</h5>
-                                    <h6>envato.com</h6>
+                                    <h5>Traceable Commodities</h5>
+                                    <h6>Quality & Finance Ready</h6>
 
-                                    <p>Natus voluptatum enim quod necessitatibus quis
-                                        expedita harum provident eos obcaecati id culpa
-                                        corporis molestias.</p>
+                                    <p>From farm aggregation to warehouse verification, AMAC ensures quality grading,
+                                        traceability,
+                                        and financing readiness for all listed commodities.</p>
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </div>
@@ -618,25 +496,27 @@
         </section><!-- End off Brand section -->
 
 
-        <!--Call to  action section-->
+        <!--Call to action section-->
         <section id="action" class="action bg-primary roomy-40">
             <div class="container">
                 <div class="row">
                     <div class="maine_action">
                         <div class="col-md-8">
                             <div class="action_item text-center">
-                                <h2 class="text-white text-uppercase">Your Promotion Text Will Be Here</h2>
+                                <h2 class="text-white text-uppercase">Streamlining Agricultural Trade</h2>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="action_btn text-left sm-text-center">
-                                <a href="" class="btn btn-default">Purchase Now</a>
+                                <a href="" class="btn btn-default">Log in to your account</a>
+
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
+
 
 
 
@@ -648,32 +528,31 @@
                     <div class="widget_area">
                         <div class="col-md-3">
                             <div class="widget_item widget_about">
-                                <h5 class="text-white">About Us</h5>
-                                <p class="m-top-20">Lorem ipsum dolor sit amet consec tetur adipiscing elit
-                                    nulla aliquet pretium nisi in cursus
-                                    maecenas nec eleifen.</p>
+                                <h5 class="text-white">About AMAC</h5>
+                                <p class="m-top-20">
+                                    AMAC Marketplace is a digital platform that streamlines sourcing, processing,
+                                    trading,
+                                    financing, and export of agricultural commodities in Kenya.
+                                </p>
                                 <div class="widget_ab_item m-top-30">
                                     <div class="item_icon"><i class="fa fa-location-arrow"></i></div>
                                     <div class="widget_ab_item_text">
                                         <h6 class="text-white">Location</h6>
-                                        <p>
-                                            123 suscipit ipsum nam auctor
-                                            mauris dui, ac sollicitudin mauris,
-                                            Bandung</p>
+                                        <p>Nairobi, Kenya</p>
                                     </div>
                                 </div>
                                 <div class="widget_ab_item m-top-30">
                                     <div class="item_icon"><i class="fa fa-phone"></i></div>
                                     <div class="widget_ab_item_text">
                                         <h6 class="text-white">Phone :</h6>
-                                        <p>+1 2345 6789</p>
+                                        <p>+254 700 000000</p>
                                     </div>
                                 </div>
                                 <div class="widget_ab_item m-top-30">
                                     <div class="item_icon"><i class="fa fa-envelope-o"></i></div>
                                     <div class="widget_ab_item_text">
                                         <h6 class="text-white">Email Address :</h6>
-                                        <p>youremail@mail.com</p>
+                                        <p>info@amacmarketplace.co.ke</p>
                                     </div>
                                 </div>
                             </div><!-- End off widget item -->
@@ -687,8 +566,8 @@
                                             src="<?= $base_url ?>/public/images/landing/images/ltst-img-1.jpg" alt="" />
                                     </div>
                                     <div class="widget_latst_item_text">
-                                        <p>Lorem ipsum dolor sit amet, consectetur</p>
-                                        <a href="">21<sup>th</sup> July 2016</a>
+                                        <p>AMAC launches new coffee export workflow</p>
+                                        <a href="">6<sup>th</sup> Dec 2025</a>
                                     </div>
                                 </div>
                                 <div class="widget_latst_item m-top-30">
@@ -696,8 +575,8 @@
                                             src="<?= $base_url ?>/public/images/landing/images/ltst-img-2.jpg" alt="" />
                                     </div>
                                     <div class="widget_latst_item_text">
-                                        <p>Lorem ipsum dolor sit amet, consectetur</p>
-                                        <a href="">21<sup>th</sup> July 2016</a>
+                                        <p>Warehouse automation improves efficiency</p>
+                                        <a href="">4<sup>th</sup> Dec 2025</a>
                                     </div>
                                 </div>
                                 <div class="widget_latst_item m-top-30">
@@ -705,8 +584,8 @@
                                             src="<?= $base_url ?>/public/images/landing/images/ltst-img-3.jpg" alt="" />
                                     </div>
                                     <div class="widget_latst_item_text">
-                                        <p>Lorem ipsum dolor sit amet, consectetur</p>
-                                        <a href="">21<sup>th</sup> July 2016</a>
+                                        <p>AMAC integrates with new financial partners</p>
+                                        <a href="">1<sup>st</sup> Dec 2025</a>
                                     </div>
                                 </div>
                             </div><!-- End off widget item -->
@@ -714,19 +593,20 @@
 
                         <div class="col-md-3">
                             <div class="widget_item widget_service sm-m-top-50">
-                                <h5 class="text-white">Latest News</h5>
+                                <h5 class="text-white">Our Services</h5>
                                 <ul class="m-top-20">
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Web Design</a>
-                                    </li>
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> User Interface
-                                            Design</a></li>
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> E- Commerce</a>
-                                    </li>
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Web Hosting</a>
-                                    </li>
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Themes</a></li>
-                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Support Forums</a>
-                                    </li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Supplier
+                                            Onboarding</a></li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Product
+                                            Listings</a></li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Auction &
+                                            Trading</a></li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Logistics
+                                            Integration</a></li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Quality
+                                            Verification</a></li>
+                                    <li class="m-top-20"><a href=""><i class="fa fa-angle-right"></i> Financing &
+                                            Escrow</a></li>
                                 </ul>
                             </div><!-- End off widget item -->
                         </div><!-- End off col-md-3 -->
@@ -736,16 +616,15 @@
                                 <h5 class="text-white">Newsletter</h5>
                                 <form class="form-inline m-top-30">
                                     <div class="form-group">
-                                        <input type="email" class="form-control" placeholder="Enter you Email">
+                                        <input type="email" class="form-control" placeholder="Enter your Email">
                                         <button type="submit" class="btn text-center"><i
                                                 class="fa fa-arrow-right"></i></button>
                                     </div>
-
                                 </form>
                                 <div class="widget_brand m-top-40">
-                                    <a href="" class="text-uppercase">Your Logo</a>
-                                    <p>Lorem ipsum dolor sit amet consec tetur
-                                        adipiscing elit nulla aliquet pretium nisi in</p>
+                                    <a href="" class="text-uppercase">AMAC Marketplace</a>
+                                    <p>Connecting farmers, buyers, processors, and financiers on one unified platform.
+                                    </p>
                                 </div>
                                 <ul class="list-inline m-top-20">
                                     <li>- <a href=""><i class="fa fa-facebook"></i></a></li>
@@ -755,7 +634,6 @@
                                     <li><a href=""><i class="fa fa-behance"></i></a></li>
                                     <li><a href=""><i class="fa fa-dribbble"></i></a> - </li>
                                 </ul>
-
                             </div><!-- End off widget item -->
                         </div><!-- End off col-md-3 -->
                     </div>
@@ -764,28 +642,15 @@
             <div class="main_footer fix bg-mega text-center p-top-40 p-bottom-30 m-top-80">
                 <div class="col-md-12">
                     <p class="wow fadeInRight" data-wow-duration="1s">
-                        Made with
-                        <i class="fa fa-heart"></i>
-                        by
-                        <a target="_blank" href="https://bootstrapthemes.co">Bootstrap Themes</a>
-                        2016. All Rights Reserved
+                     
+                        <a target="_blank" href="#">AMAC Marketplace</a>
+                        2025. All Rights Reserved
                     </p>
                 </div>
 
-                <div class="col-md-12 p-top-20">
-                    <p class="wow fadeInRight" data-wow-duration="1s">
-                        Distributed
-                        <i class="fa fa-heart"></i>
-                        by
-                        <a target="_blank" href="https://themewagon.com/">Themewagon</a>
-                        2016. All Rights Reserved
-                    </p>
-                </div>
-
-
+               
             </div>
         </footer>
-
 
 
 
