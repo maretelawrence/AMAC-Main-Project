@@ -1,36 +1,24 @@
-# AMAC Frontend MVC Structure
+# AMAC Frontend - Simplified Structure
 
 amac-frontend/
 
-app/
+    public/
+      index.php       # Entry point
+      css/            # Stylesheets
+      js/             # JavaScript files
+      images/         # Images and assets
 
-    Controllers/
-      BaseController.php
-      AuthController.php
-      BuyerController.php
-      ExporterController.php
-      AdminController.php
-      ProductController.php
-      NegotiationController.php
-      AuctionController.php
-      DocumentController.php
-      DashboardController.php
+    src/
+      api/
+        BaseUrl.php   
+        buyer/
+        exporter/
+        admin/
+        general/    
 
-    Models/
-      User.php
-      Product.php
-      Listing.php
-      Negotiation.php
-      Document.php
-      WarehouseReceipt.php
-      Loan.php
-
-    Views/
+    views/
       layouts/
         main.php
-        admin.php
-        buyer.php
-        exporter.php
 
       auth/
         login.php
@@ -41,168 +29,73 @@ app/
         dashboard.php
         browse-products.php
         product.php
-        negotiations.php
-        orders.php
         profile.php
 
       exporter/
         dashboard.php
         add-product.php
         inventory.php
-        negotiations.php
-        warehouse-receipts.php
         profile.php
 
       admin/
         dashboard.php
         approvals.php
-        users.php
-        products.php
-        loans.php
-        documents.php
 
       components/
         navbar.php
         sidebar.php
         footer.php
-        modal.php
-        notification-bell.php
 
-      errors/
-        404.php
-        500.php
-
-    Services/
-      ApiService.php
-      FirebaseService.php
-      DocumentService.php
-      NegotiationService.php
-      AuthService.php
-
-    Helpers/
+    helpers/
       utils.php
-      formatters.php
-      middleware.php
 
-    Middleware/
-      AuthMiddleware.php
-      RoleMiddleware.php
+    index.php             # Handles routing & data fetching
 
-public/
-index.php
-css/
-js/
-images/
-uploads/
-
-routes/
-web.php
-buyer.php
-exporter.php
-admin.php
-
-config/
-app.php
-firebase.php
-api.php
-
-composer.json
-README.md
-.env
+    routes.php              # Maps URLs to views
+    config.php              # App & API configuration
+    composer.json
+    .env                    # Private keys & secrets
 
 # 📌 Quick Explanations
 
-## Controllers
+## ApiClient.php
 
-Handle requests from the user, call your Node API, receive data, and load the correct view.
-
-**Example:** Get products → send to view → show to user.
-
----
-
-## Models
-
-Organize & format the data you get from the API.  
-Models turn messy JSON into clean PHP objects.
+Centralized class to call all your Node APIs.  
+Example methods: `getProducts()`, `getProduct($id)`, `login($credentials)`, `getOrders()`.  
 
 ---
 
 ## Views
 
-Your UI: HTML + PHP.  
-Views **only display** data — no logic, no API calls.
+Only handle **displaying data** (HTML + PHP).  
+No API calls or logic should go inside views.
 
 ---
 
-## Services
+## index.php (src)
 
-Reusable code.
-
-- **ApiService.php** → calls your Node API
-- **FirebaseService.php** → handles login/token
-- **DocumentService.php** → uploading docs
-- **NegotiationService.php** → chat & offers
-- **AuthService.php** → sessions, user info
+Fetches data from `ApiClient.php` and passes it to the views.
 
 ---
 
-## Helpers
+## routes.php
 
-Small functions used everywhere:
-
-- formatting
-- redirects
-- date helpers
-- validation
+Maps URLs to views, e.g., `/buyer-dashboard → dashboard.php`.  
+No need for separate controllers for each module.
 
 ---
 
-## Middleware
+## helpers/utils.php
 
-Protect routes:
-
-- Check if user is logged in
-- Check if user is buyer/exporter/admin
-
----
-
-## Routes
-
-Connect URLs to controllers.
-
-Example:  
-`/buyer/dashboard → BuyerController → load dashboard view`
+Optional small functions for formatting, redirects, validation, etc.
 
 ---
 
 ## Public Folder
 
-Everything visible to browser:
-
-- CSS
-- JS
-- images
-- uploads
-- **index.php** (entry point)
+All browser-accessible files (CSS, JS, images).  
+`index.php` here can serve as the main entry point if using rewrite rules.
 
 ---
 
-## Config
 
-App settings:
-
-- API base URL
-- Firebase keys
-- global configuration
-
----
-
-## .env
-
-Private credentials and secrets (never push to GitHub):
-
-- API keys
-- Firebase config
-- environment mode
-
----
