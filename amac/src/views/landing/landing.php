@@ -10,7 +10,7 @@
     <title>AMAC</title>
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="<?= $base_url ?>/public/landing/images/logo/favicon.ico">
+    <link rel="icon" type="image/png" href="<?= $base_url ?>/public/landing/images/logo.png">
 
     <!--Google Font link-->
     <link
@@ -116,8 +116,10 @@
                     <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#navbar-menu">
                         <i class="fa fa-bars"></i>
                     </button>
-                    <a class="navbar-brand" href="#brand">
-                        <img src="<?= $base_url ?>/public/images/landing/logo.png" class="logo" alt="">
+                  
+
+                    <a class=" " href="#brand" style="font-weight: bold; justify-content: center; align-items: center; display: flex; color: black; font-size: 24px; text-decoration: none; padding-top:15px;">
+                        <img src="<?= $base_url ?>/public/images/landing/logo.png" class="logo" alt="" style="height: 6vh;""> AMAC Marketplace
                         <!--<img src="assets/images/footer-logo.png" class="logo logo-scrolled" alt="">-->
                     </a>
 
