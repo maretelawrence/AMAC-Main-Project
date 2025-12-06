@@ -16,35 +16,35 @@ amac-frontend/
         admin/
         general/    
 
-    views/
-      layouts/
-        main.php
+      views/
+        layouts/
+          main.php
 
-      auth/
-        login.php
-        register.php
-        forgot-password.php
+        auth/
+          login.php
+          register.php
+          forgot-password.php
 
-      buyer/
-        dashboard.php
-        browse-products.php
-        product.php
-        profile.php
+        buyer/
+          dashboard.php
+          browse-products.php
+          product.php
+          profile.php
 
-      exporter/
-        dashboard.php
-        add-product.php
-        inventory.php
-        profile.php
+        exporter/
+          dashboard.php
+          add-product.php
+          inventory.php
+          profile.php
 
-      admin/
-        dashboard.php
-        approvals.php
+        admin/
+          dashboard.php
+          approvals.php
 
-      components/
-        navbar.php
-        sidebar.php
-        footer.php
+        components/
+          navbar.php
+          sidebar.php
+          footer.php
 
     helpers/
       utils.php
