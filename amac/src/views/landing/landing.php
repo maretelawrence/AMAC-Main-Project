@@ -262,21 +262,21 @@
                                 <div class="business_items text-center">
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                            <img src="<?= $base_url ?>/public/images/landing/trade4.jpg"
                                                 alt="AMAC Marketplace Overview" />
                                         </div>
                                     </div>
 
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                            <img src="<?= $base_url ?>/public/images/landing/trade4.jpg"
                                                 alt="End-to-End Trading" />
                                         </div>
                                     </div>
 
                                     <div class="business_item">
                                         <div class="business_img">
-                                            <img src="<?= $base_url ?>/public/images/landing/about-img1.jpg"
+                                            <img src="<?= $base_url ?>/public/images/landing/trade4.jpg"
                                                 alt="Financing and Logistics" />
                                         </div>
                                     </div>
@@ -346,10 +346,10 @@
                                         <div class="col-sm-3">
                                             <div class="port_item xs-m-top-30">
                                                 <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img1.jpg"
+                                                    <img src="<?= $base_url ?>/public/images/landing/coffee_2.jpg"
                                                         alt="" />
                                                     <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img1.jpg"
+                                                        <a href="<?= $base_url ?>/public/images/landing/coffee_2.jpg"
                                                             class="popup-img">+</a>
                                                     </div>
                                                 </div>
@@ -362,10 +362,10 @@
                                         <div class="col-sm-3">
                                             <div class="port_item xs-m-top-30">
                                                 <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img2.jpg"
+                                                    <img src="<?= $base_url ?>/public/images/landing/tea2.jpg"
                                                         alt="" />
                                                     <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img2.jpg"
+                                                        <a href="<?= $base_url ?>/public/images/landing/tea2.jpg"
                                                             class="popup-img">+</a>
                                                     </div>
                                                 </div>
@@ -378,10 +378,10 @@
                                         <div class="col-sm-3">
                                             <div class="port_item xs-m-top-30">
                                                 <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img3.jpg"
+                                                    <img src="<?= $base_url ?>/public/images/landing/maize.jpg"
                                                         alt="" />
                                                     <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img3.jpg"
+                                                        <a href="<?= $base_url ?>/public/images/landing/maize.jpg"
                                                             class="popup-img">+</a>
                                                     </div>
                                                 </div>
@@ -394,10 +394,10 @@
                                         <div class="col-sm-3">
                                             <div class="port_item xs-m-top-30">
                                                 <div class="port_img">
-                                                    <img src="<?= $base_url ?>/public/images/landing/work-img4.jpg"
+                                                    <img src="<?= $base_url ?>/public/images/landing/sugarcane.jpg"
                                                         alt="" />
                                                     <div class="port_overlay text-center">
-                                                        <a href="<?= $base_url ?>/public/images/landing/work-img4.jpg"
+                                                        <a href="<?= $base_url ?>/public/images/landing/sugarcane.jpg"
                                                             class="popup-img">+</a>
                                                     </div>
                                                 </div>

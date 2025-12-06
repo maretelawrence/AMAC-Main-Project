@@ -870,8 +870,9 @@ Home Section style
 ==================*/
 
 .home{
-     background: url('../../images/landing/home-bg.jpg') no-repeat center center; 
+     background: url('../../images/landing/trage2.jpg') no-repeat center center; 
     background-size: cover;
+    background-position: center;
     position: relative;
     padding-top: 300px;
     padding-bottom: 190px;
