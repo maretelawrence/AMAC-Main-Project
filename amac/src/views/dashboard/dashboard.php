@@ -5,11 +5,17 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>AMAC</title>
   <meta content="width=device-width, initial-scale=1.0, shrink-to-fit=no" name="viewport" />
-  <link rel="icon" href="assets/img/kaiadmin/favicon.ico" type="image/x-icon" />
+  <link rel="icon" href="<?= $base_url ?>/public/images/landing/logo.png" type="image/x-icon"
+    style="border-radius: 50%; object-fit: cover;" />
+
+
+  <!-- Font Awesome 5 Free -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.2.0/css/all.min.css" />
+
 
   <!-- Fonts and icons -->
-  <script src="assets/js/plugin/webfont/webfont.min.js"></script>
-  <script>
+  <script src="<?= $base_url ?>/public/js/main/plugin/webfont/webfont.min.js"></script>
+  <!-- <script>
     WebFont.load({
       google: { families: ["Public Sans:300,400,500,600,700"] },
       custom: {
@@ -25,15 +31,15 @@
         sessionStorage.fonts = true;
       },
     });
-  </script>
+  </script> -->
 
   <!-- CSS Files -->
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/bootstrap.min.css" />
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/plugins.min.css" />
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/kaiadmin.min.css" />
 
-  <!-- CSS Just for demo purpose, don't include it in your project -->
-  <link rel="stylesheet" href="assets/css/demo.css" />
+
+  <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/demo.css" />
 </head>
 
 <body>
@@ -320,7 +326,8 @@
           <!-- Logo Header -->
           <div class="logo-header" data-background-color="dark">
             <a href="index.html" class="logo">
-              <img src="assets/img/kaiadmin/logo_light.svg" alt="navbar brand" class="navbar-brand" height="20" />
+              <img src="<?= $base_url ?>/public/images/main/kaiadmin/logo_light.svg" alt="navbar brand"
+                class="navbar-brand" height="20" />
             </a>
             <div class="nav-toggle">
               <button class="btn btn-toggle toggle-sidebar">
@@ -381,7 +388,7 @@
                       <div class="notif-center">
                         <a href="#">
                           <div class="notif-img">
-                            <img src="assets/img/jm_denis.jpg" alt="Img Profile" />
+                            <img src="<?= $base_url ?>/public/images/main/jm_denis.jpg" alt="Img Profile" />
                           </div>
                           <div class="notif-content">
                             <span class="subject">Jimmy Denis</span>
@@ -391,7 +398,7 @@
                         </a>
                         <a href="#">
                           <div class="notif-img">
-                            <img src="assets/img/chadengle.jpg" alt="Img Profile" />
+                            <img src="<?= $base_url ?>/public/images/main/chadengle.jpg" alt="Img Profile" />
                           </div>
                           <div class="notif-content">
                             <span class="subject">Chad</span>
@@ -401,7 +408,7 @@
                         </a>
                         <a href="#">
                           <div class="notif-img">
-                            <img src="assets/img/mlane.jpg" alt="Img Profile" />
+                            <img src="<?= $base_url ?>/public/images/main/mlane.jpg" alt="Img Profile" />
                           </div>
                           <div class="notif-content">
                             <span class="subject">Jhon Doe</span>
@@ -413,7 +420,7 @@
                         </a>
                         <a href="#">
                           <div class="notif-img">
-                            <img src="assets/img/talha.jpg" alt="Img Profile" />
+                            <img src="<?= $base_url ?>/public/images/main/talha.jpg" alt="Img Profile" />
                           </div>
                           <div class="notif-content">
                             <span class="subject">Talha</span>
@@ -467,7 +474,7 @@
                         </a>
                         <a href="#">
                           <div class="notif-img">
-                            <img src="assets/img/profile2.jpg" alt="Img Profile" />
+                            <img src="<?= $base_url ?>/public/images/main/profile2.jpg" alt="Img Profile" />
                           </div>
                           <div class="notif-content">
                             <span class="block">
@@ -563,7 +570,8 @@
               <li class="nav-item topbar-user dropdown hidden-caret">
                 <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                   <div class="avatar-sm">
-                    <img src="assets/img/profile.jpg" alt="..." class="avatar-img rounded-circle" />
+                    <img src="<?= $base_url ?>/public/images/main/profile.jpg" alt="..."
+                      class="avatar-img rounded-circle" />
                   </div>
                   <span class="profile-username">
                     <span class="op-7">Hi,</span>
@@ -575,7 +583,8 @@
                     <li>
                       <div class="user-box">
                         <div class="avatar-lg">
-                          <img src="assets/img/profile.jpg" alt="image profile" class="avatar-img rounded" />
+                          <img src="<?= $base_url ?>/public/images/main/profile.jpg" alt="image profile"
+                            class="avatar-img rounded" />
                         </div>
                         <div class="u-text">
                           <h4>Hizrian</h4>
@@ -796,7 +805,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/id.png" alt="indonesia" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/id.png" alt="indonesia" />
                                 </div>
                               </td>
                               <td>Indonesia</td>
@@ -806,7 +815,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/us.png" alt="united states" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/us.png" alt="united states" />
                                 </div>
                               </td>
                               <td>USA</td>
@@ -816,7 +825,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/au.png" alt="australia" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/au.png" alt="australia" />
                                 </div>
                               </td>
                               <td>Australia</td>
@@ -826,7 +835,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/ru.png" alt="russia" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/ru.png" alt="russia" />
                                 </div>
                               </td>
                               <td>Russia</td>
@@ -836,7 +845,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/cn.png" alt="china" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/cn.png" alt="china" />
                                 </div>
                               </td>
                               <td>China</td>
@@ -846,7 +855,7 @@
                             <tr>
                               <td>
                                 <div class="flag">
-                                  <img src="assets/img/flags/br.png" alt="brazil" />
+                                  <img src="<?= $base_url ?>/public/images/main/flags/br.png" alt="brazil" />
                                 </div>
                               </td>
                               <td>Brasil</td>
@@ -890,7 +899,8 @@
                   <div class="card-list py-4">
                     <div class="item-list">
                       <div class="avatar">
-                        <img src="assets/img/jm_denis.jpg" alt="..." class="avatar-img rounded-circle" />
+                        <img src="<?= $base_url ?>/public/images/main/jm_denis.jpg" alt="..."
+                          class="avatar-img rounded-circle" />
                       </div>
                       <div class="info-user ms-3">
                         <div class="username">Jimmy Denis</div>
@@ -920,7 +930,8 @@
                     </div>
                     <div class="item-list">
                       <div class="avatar">
-                        <img src="assets/img/talha.jpg" alt="..." class="avatar-img rounded-circle" />
+                        <img src="<?= $base_url ?>/public/images/main/talha.jpg" alt="..."
+                          class="avatar-img rounded-circle" />
                       </div>
                       <div class="info-user ms-3">
                         <div class="username">Talha</div>
@@ -935,7 +946,8 @@
                     </div>
                     <div class="item-list">
                       <div class="avatar">
-                        <img src="assets/img/chadengle.jpg" alt="..." class="avatar-img rounded-circle" />
+                        <img src="<?= $base_url ?>/public/images/main/chadengle.jpg" alt="..."
+                          class="avatar-img rounded-circle" />
                       </div>
                       <div class="info-user ms-3">
                         <div class="username">Chad</div>
@@ -1211,7 +1223,7 @@
   <!--   Core JS Files   -->
   <script src="<?= $base_url ?>/public/js/main/core/jquery-3.7.1.min.js"></script>
   <script src="<?= $base_url ?>/public/js/main/core/popper.min.js"></script>
-  <script src="<?= $base_url ?>/public/js/main/js/core/bootstrap.min.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/core/bootstrap.min.js"></script>
 
   <!-- jQuery Scrollbar -->
   <script src="<?= $base_url ?>/public/js/main/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
@@ -1223,16 +1235,16 @@
   <script src="<?= $base_url ?>/public/js/main/plugin/jquery.sparkline/jquery.sparkline.min.js"></script>
 
   <!-- Chart Circle -->
-  <script src="<?= $base_url ?>/public/js/main/js/plugin/chart-circle/circles.min.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/plugin/chart-circle/circles.min.js"></script>
 
   <!-- Datatables -->
-  <script src="<?= $base_url ?>/public/js/main/js/plugin/datatables/datatables.min.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/plugin/datatables/datatables.min.js"></script>
 
   <!-- Bootstrap Notify -->
-  <script src="<?= $base_url ?>/public/js/main/js/plugin/bootstrap-notify/bootstrap-notify.min.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/plugin/bootstrap-notify/bootstrap-notify.min.js"></script>
 
   <!-- jQuery Vector Maps -->
-  <script src="<?= $base_url ?>/public/js/main/js/plugin/jsvectormap/jsvectormap.min.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/plugin/jsvectormap/jsvectormap.min.js"></script>
   <script src="<?= $base_url ?>/public/js/main/plugin/jsvectormap/world.js"></script>
 
   <!-- Sweet Alert -->
@@ -1242,7 +1254,7 @@
   <script src="<?= $base_url ?>/public/js/main/kaiadmin.min.js"></script>
 
   <!-- Kaiadmin DEMO methods, don't include it in your project! -->
-  <script src="assets/js/setting-demo.js"></script>
+  <script src="<?= $base_url ?>/public/js/main/setting-demo.js"></script>
   <script src="<?= $base_url ?>/public/js/main/demo.js"></script>
   <script>
     $("#lineChart").sparkline([102, 109, 120, 99, 110, 105, 115], {
