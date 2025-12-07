@@ -16,6 +16,10 @@ switch ($segments[0]) {
         include 'src/views/dashboard/dashboard.php';
         break;
 
+    case 'sample_dash':
+        include 'src/views/dashboard/sample_dash.php';
+        break;
+
     default:
         echo "404 - Page not found";
 }
