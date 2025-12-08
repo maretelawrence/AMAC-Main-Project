@@ -144,7 +144,7 @@ $role = $_SESSION['role']; // admin, seller, buyer, warehouse
                     </a>
                     <div class="collapse" id="charts">
                         <ul class="nav nav-collapse">
-                            <li><a href="charts/charts.html"><span class="sub-item">my profile</span></a></li>
+                            <li><a href="<?= $base_url ?>?url=profile"><span class="sub-item">my profile</span></a></li>
                         </ul>
                     </div>
                 </li>

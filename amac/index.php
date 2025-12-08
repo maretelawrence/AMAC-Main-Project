@@ -9,6 +9,7 @@ $segments = explode('/', $url);
 $routes = [
     '' => 'src/views/landing/landing.php',
     'home' => 'src/views/landing/landing.php',
+    'profile'=>'src/views/common/profile.php',
 
     // dashboard
     'dash' => 'src/views/dashboard/dashboard.php',
