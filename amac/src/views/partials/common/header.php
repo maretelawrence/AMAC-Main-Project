@@ -41,3 +41,6 @@
 
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/demo.css" />
 </head>
+
+<body>
+  <div class="wrapper">

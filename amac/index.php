@@ -31,6 +31,12 @@ switch ($segments[0]) {
 // ALWAYS include header
 include 'src/views/partials/common/header.php';
 
+// ALWAYS include header
+include 'src/views/partials/common/sidenav.php';
+
+// ALWAYS include header
+include 'src/views/partials/common/main_header.php';
+
 // Include page content
 if ($page === '404') {
     echo "404 - Page not found";
