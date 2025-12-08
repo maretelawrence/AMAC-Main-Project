@@ -79,7 +79,7 @@ $routes = [
 $page = $routes[$segments[0]] ?? '404';
 
 // Auth pages (do NOT show sidebar/header/footer)
-$authPages = ['login', 'register', 'forgot_password'];
+$authPages = ['login', 'register', 'forgot_password','home'];
 $isAuthPage = in_array($segments[0], $authPages);
 
 // Include layout only if NOT auth page

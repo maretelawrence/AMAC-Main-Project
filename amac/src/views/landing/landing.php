@@ -136,7 +136,8 @@
 
                         <li><a href="#contact">Contact</a></li>
                         <!-- login -->
-                        <li><a href="#contact">Login</a></li>
+                      <li><a href="<?= $base_url ?>?url=login">Login</a></li>
+
 
 
 
