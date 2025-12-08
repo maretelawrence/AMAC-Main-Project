@@ -1,3 +1,15 @@
+<?php
+session_start(); // Start session
+
+// Check if user is logged in
+if (!isset($_SESSION['user_id'])) {
+    // Redirect to login page if not logged in
+    header('Location: ?url=login'); // No spaces
+    exit();
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 
