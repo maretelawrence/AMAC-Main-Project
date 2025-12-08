@@ -5,7 +5,7 @@ $email = $_POST['email'] ?? '';
 $password = $_POST['password'] ?? '123456';
 
 // API URL
-$apiUrl = "https://amac-apis.onrender.com/login/";
+$apiUrl = API_BASE_URL . '/login/';
 
 // Prepare data
 $data = json_encode([

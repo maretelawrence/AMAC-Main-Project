@@ -35,6 +35,7 @@ $routes = [
     'login' => 'src/views/auth/login.php',
     'register' => 'src/views/auth/register.php',
     'forgot_password' => 'src/views/auth/forgotPass.php',
+    "logout" => 'src/api/shared/logout.php',
 
     // buyer
     "all_my_bids_buyer" => 'src/views/buyer/auctions/all_my_bids.php',
@@ -83,7 +84,7 @@ $routes = [
 $page = $routes[$segments[0]] ?? '404';
 
 // Auth pages (do NOT show sidebar/header/footer)
-$authPages = ['login', 'register', 'forgot_password', 'home', 'api_login'];
+$authPages = ['login', 'register', 'forgot_password', 'home', 'api_login', 'logout'];
 $isAuthPage = in_array($segments[0], $authPages);
 
 // Include layout only if NOT auth page
