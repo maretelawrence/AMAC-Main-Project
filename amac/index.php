@@ -73,13 +73,17 @@ $routes = [
     "all_transactions_seller" => 'src/views/seller/wallet/all_transactions.php',
     "subscriptions_seller" => 'src/views/seller/wallet/subscriptions.php',
     "transaction_details_seller" => 'src/views/seller/wallet/transaction_details.php',
+
+
+    // api links
+    'api_login' => 'src/api/shared/login.php',
 ];
 
 // Determine page
 $page = $routes[$segments[0]] ?? '404';
 
 // Auth pages (do NOT show sidebar/header/footer)
-$authPages = ['login', 'register', 'forgot_password','home'];
+$authPages = ['login', 'register', 'forgot_password', 'home', 'api_login'];
 $isAuthPage = in_array($segments[0], $authPages);
 
 // Include layout only if NOT auth page

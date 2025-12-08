@@ -201,11 +201,17 @@
         <h2>Sign In to AMAC</h2>
         <p>Delivering trusted agricultural solutions, quality products, and seamless trading for everyone.</p>
 
-        <form method="POST" action="/auth_login">
+        <form method="POST" action="?url=api_login">
+            <?php
+            $error = $_GET['error'] ?? '';
+            if ($error) {
+                echo '<p style="color:red">' . htmlspecialchars($error) . '</p>';
+            }
+            ?>
 
             <div class="input-group">
                 <label>Enter Email</label>
-                <input type="text" name="username" placeholder="Enter username" required>
+                <input type="text" name="email" placeholder="Enter Email" required>
             </div>
 
             <div class="input-group">
