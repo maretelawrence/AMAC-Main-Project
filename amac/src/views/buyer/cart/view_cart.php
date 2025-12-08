@@ -1,5 +1,5 @@
 <div class="container">
   <div class="page-inner">
-    my all transactions page
+    my view cart page
   </div>
 </div>
