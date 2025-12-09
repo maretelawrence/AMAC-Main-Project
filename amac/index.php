@@ -13,6 +13,10 @@ $routes = [
 
     // dashboard
     'dash' => 'src/views/dashboard/dashboard.php',
+    'admin_users'=>'src/views/admin/users/admin_users.php',
+    'seller_users'=>'src/views/admin/users/seller_user.php',
+    'buyer_users'=>'src/views/admin/users/buyer_user.php',
+    'warehouse_users'=>'src/views/admin/users/warehouse_users.php',
 
     // admin
     "all_auctions_admin" => 'src/views/admin/auctions/all_auctions.php',

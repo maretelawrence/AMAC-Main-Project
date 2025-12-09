@@ -43,10 +43,10 @@ $role = $_SESSION['role']; // admin, seller, buyer, warehouse
                         </a>
                         <div class="collapse" id="base">
                             <ul class="nav nav-collapse">
-                                <li><a href="components/avatars.html"><span class="sub-item">admin users</span></a></li>
-                                <li><a href="components/buttons.html"><span class="sub-item">seller users</span></a></li>
-                                <li><a href="components/gridsystem.html"><span class="sub-item">buyer users</span></a></li>
-                                <li><a href="components/panels.html"><span class="sub-item">warehouse users</span></a></li>
+                                <li><a href="<?= $base_url ?>?url=admin_users"><span class="sub-item">admin users</span></a></li>
+                                <li><a href="<?= $base_url ?>?url=seller_users""><span class="sub-item">seller users</span></a></li>
+                                <li><a href="<?= $base_url ?>?url=buyer_users""><span class="sub-item">buyer users</span></a></li>
+                                <li><a href="<?= $base_url ?>?url=warehouse_users""><span class="sub-item">warehouse users</span></a></li>
                             </ul>
                         </div>
                     </li>
