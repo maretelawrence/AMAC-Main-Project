@@ -61,7 +61,7 @@ $role = $_SESSION['role']; // admin, seller, buyer, warehouse
                         <div class="collapse" id="sidebarLayouts">
                             <ul class="nav nav-collapse">
                                 <?php if ($role === 'admin' || $role === 'buyer'): ?>
-                                    <li><a href="sidebar-style-2.html"><span class="sub-item">all auctions</span></a></li>
+                                    <li><a href="<?= $base_url ?>?url=all_auctions_admin"><span class="sub-item">all auctions</span></a></li>
                                 <?php elseif ($role === 'seller'): ?>
                                     <li><a href="sidebar-style-2.html"><span class="sub-item">my auctions</span></a></li>
                                 <?php endif; ?>

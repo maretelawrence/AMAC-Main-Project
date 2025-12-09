@@ -19,7 +19,7 @@ $routes = [
     'warehouse_users'=>'src/views/admin/users/warehouse_users.php',
 
     // admin
-    "all_auctions_admin" => 'src/views/admin/auctions/all_auctions.php',
+    "all_auctions_admin" => 'src/views/admin/analytics/all_auctions.php',
     "all_transactions_admin" => 'src/views/admin/transactions/all_transactions.php',
     "all_users_admin" => 'src/views/admin/users/all_users.php',
     "cancel_auction_a" => 'src/views/admin/auctions/cancel_auction.php',
