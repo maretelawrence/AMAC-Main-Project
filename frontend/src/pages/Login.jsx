@@ -24,12 +24,23 @@ export default function Login({ onSuccess }) {
         });
 
         const data = await res.json();
-
+        console.log("LOGIN response:", res.status, data);
         if (res.ok) {
-          // Login successful – store user info locally
-          localStorage.setItem("user", JSON.stringify(data));
+          // Build a user object from API response
+          const user = {
+            uid: data.uid,
+            email: data.email,
+            role: data.role,
+            name: data.name,
+          };
 
-          if (onSuccess) onSuccess();
+          // Optional: remember me -> localStorage
+          if (remember) {
+            localStorage.setItem("user", JSON.stringify(user));
+          }
+
+          // Pass user up to App
+          if (onSuccess) onSuccess(user);
         } else {
           setError(
             data.error || "Login failed. Please check your email and password."
@@ -46,7 +57,6 @@ export default function Login({ onSuccess }) {
         const data = await res.json();
 
         if (res.ok) {
-          // Signup success: switch back to login mode
           setIsSignup(false);
           setPassword("");
           setError("Account created. Please log in.");
@@ -233,7 +243,9 @@ export default function Login({ onSuccess }) {
       {showForgot && (
         <div
           className="popup-overlay"
-          onClick={(e) => e.target === e.currentTarget && setShowForgot(false)}
+          onClick={(e) =>
+            e.target === e.currentTarget && setShowForgot(false)
+          }
         >
           <div className="popup-content">
             <span className="close-btn" onClick={() => setShowForgot(false)}>

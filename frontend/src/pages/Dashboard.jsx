@@ -1,17 +1,22 @@
 // src/pages/Dashboard.jsx
 export default function Dashboard({
+  user,
+  activeView,
   onLogout,
   onOpenMarketplace,
   onOpenBuyerProducts,
   onOpenSellerAuctions,
+  onOpenSellerListings,
+  onOpenSellerOrders,
+  onOpenSellerWallet,
   onOpenAdminUsers,
   onOpenWarehouse,
 }) {
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Sidebar */}
-      <aside className="hidden md:flex md:flex-col w-60 bg-emerald-700 text-emerald-50">
-        <div className="h-16 flex items-center px-5 border-b border-emerald-600">
+      <aside className="hidden md:flex md:flex-col w-60 bg-emerald-800 text-emerald-50">
+        <div className="h-16 flex items-center px-5 border-b border-emerald-700">
           <div className="flex items-center gap-2">
             <img
               src="/images/logo.png"
@@ -21,24 +26,93 @@ export default function Dashboard({
             <div className="leading-tight">
               <p className="text-sm font-semibold">AMAC Marketplace</p>
               <p className="text-[11px] text-emerald-100">
-                Agricultural Trading
+                Administrative Console
               </p>
             </div>
           </div>
         </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-1 text-sm">
-          <SidebarLink label="Dashboard" active />
-          <SidebarLink label="Marketplace" onClick={onOpenMarketplace} />
-          <SidebarLink label="Buyer products" onClick={onOpenBuyerProducts} />
-          <SidebarLink label="Seller auctions" onClick={onOpenSellerAuctions} />
-          <SidebarLink label="Admin users" onClick={onOpenAdminUsers} />
-          <SidebarLink label="Warehouse / CMA" onClick={onOpenWarehouse} />
+        <nav className="flex-1 px-3 py-4 space-y-4 text-sm">
+          {/* Overview */}
+          <div className="space-y-1">
+            <p className="px-2 text-[10px] uppercase tracking-wide text-emerald-200/70">
+              Overview
+            </p>
+            <SidebarLink
+              label="Dashboard overview"
+              active={activeView === "dashboard"}
+              onClick={undefined}
+            />
+          </div>
+
+          {/* Marketplace views */}
+          <div className="space-y-1">
+            <p className="px-2 text-[10px] uppercase tracking-wide text-emerald-200/70">
+              Marketplace views
+            </p>
+            <SidebarLink
+              label="Marketplace (view)"
+              active={activeView === "marketplace"}
+              onClick={onOpenMarketplace}
+            />
+            <SidebarLink
+              label="Buyer products (view)"
+              active={activeView === "buyer-products"}
+              onClick={onOpenBuyerProducts}
+            />
+          </div>
+
+          {/* Seller */}
+          <div className="space-y-1">
+            <p className="px-2 text-[10px] uppercase tracking-wide text-emerald-200/70">
+              Seller
+            </p>
+            <SidebarLink
+              label="Seller auctions"
+              active={activeView === "seller-auctions"}
+              onClick={onOpenSellerAuctions}
+            />
+            <SidebarLink
+              label="Seller product listings"
+              active={activeView === "seller-listings" || activeView === "create-listing"}
+              onClick={onOpenSellerListings}
+            />
+            <SidebarLink
+              label="Seller orders"
+              active={
+                activeView === "seller-orders" ||
+                activeView === "seller-order-details"
+              }
+              onClick={onOpenSellerOrders}
+            />
+             <SidebarLink
+              label="Seller wallet"
+              active={activeView === "seller-wallet"}
+              onClick={onOpenSellerWallet}
+            />
+          </div>
+
+          {/* Admin tools */}
+          <div className="space-y-1">
+            <p className="px-2 text-[10px] uppercase tracking-wide text-emerald-200/70">
+              Admin tools
+            </p>
+            <SidebarLink
+              label="Admin users"
+              active={activeView === "admin-users"}
+              onClick={onOpenAdminUsers}
+            />
+            <SidebarLink
+              label="Warehouse / CMA"
+              active={activeView === "warehouse-dashboard"}
+              onClick={onOpenWarehouse}
+            />
+          </div>
         </nav>
 
-        <div className="px-4 py-4 border-t border-emerald-600 text-xs text-emerald-100">
+        <div className="px-4 py-4 border-t border-emerald-700 text-xs text-emerald-100">
           <p className="mb-1 font-medium text-emerald-50">Signed in as</p>
-          <p>trader@amacmarketplace.co.ke</p>
+          <p>{user?.email || "admin@amacmarketplace.co.ke"}</p>
         </div>
       </aside>
 
@@ -49,19 +123,19 @@ export default function Dashboard({
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                AMAC Dashboard
+                AMAC Admin Dashboard
               </h1>
               <p className="text-xs text-slate-500">
-                Overview of your trading activity.
+                Overview of platform activity across users, auctions, and orders.
               </p>
             </div>
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex flex-col items-end">
                 <span className="text-xs font-medium text-slate-800">
-                  AMAC User
+                  AMAC Admin
                 </span>
                 <span className="text-[11px] text-slate-500">
-                  trader@amacmarketplace.co.ke
+                  admin@amacmarketplace.co.ke
                 </span>
               </div>
               <button
@@ -74,7 +148,7 @@ export default function Dashboard({
           </div>
         </header>
 
-        {/* Main content */}
+        {/* Main content (unchanged) */}
         <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
           {/* Stat cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -118,7 +192,7 @@ export default function Dashboard({
                     User statistics
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Buyers vs sellers over the last 30 days.
+                    Buyers vs sellers vs warehouses over the last 30 days.
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -278,13 +352,13 @@ function SidebarLink({ label, active, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`w-full flex items-center px-3 py-2 rounded-lg text-xs ${
+      className={`w-full flex items-center px-3 py-2 rounded-lg text-xs transition-colors ${
         active
-          ? "bg-emerald-500 text-white"
-          : "text-emerald-50/80 hover:bg-emerald-600"
+          ? "bg-emerald-500 text-white shadow-sm"
+          : "text-emerald-50/80 hover:bg-emerald-600/80"
       }`}
     >
-      <span>{label}</span>
+      <span className="truncate">{label}</span>
     </button>
   );
 }

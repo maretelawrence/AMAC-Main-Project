@@ -1,51 +1,5 @@
-import { useState } from "react";
-
-const MOCK_USERS = [
-  {
-    id: "U-001",
-    firstName: "Alice",
-    lastName: "Admin",
-    username: "alice.admin",
-    email: "alice@amacmarketplace.co.ke",
-    phone: "+254712345678",
-    role: "admin",
-    status: "Active",
-    createdAt: "2025-03-10 09:30:00",
-  },
-  {
-    id: "U-002",
-    firstName: "Buyer",
-    lastName: "Co",
-    username: "buyerco",
-    email: "buyer@buyerco.com",
-    phone: "+254711000111",
-    role: "buyer",
-    status: "Active",
-    createdAt: "2025-03-09 15:10:00",
-  },
-  {
-    id: "U-003",
-    firstName: "Highland",
-    lastName: "Tea",
-    username: "highland.tea",
-    email: "contact@highlandtea.com",
-    phone: "+254722222333",
-    role: "seller",
-    status: "Pending",
-    createdAt: "2025-03-08 11:05:00",
-  },
-  {
-    id: "U-004",
-    firstName: "Nairobi",
-    lastName: "Warehouse 1",
-    username: "wh-nairobi-1",
-    email: "wh1@amacwarehouse.com",
-    phone: "+254733444555",
-    role: "warehouse",
-    status: "Active",
-    createdAt: "2025-03-07 08:45:00",
-  },
-];
+// src/pages/AdminUsers.jsx
+import { useEffect, useState } from "react";
 
 const ROLE_OPTIONS = [
   { value: "all", label: "All roles" },
@@ -56,6 +10,10 @@ const ROLE_OPTIONS = [
 ];
 
 export default function AdminUsers({ onBack }) {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [showAdd, setShowAdd] = useState(false);
@@ -70,43 +28,163 @@ export default function AdminUsers({ onBack }) {
     address: "",
     profileImage: "",
   });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState("");
 
-  const filtered = MOCK_USERS.filter(u => {
-    const matchesRole =
-      roleFilter === "all" || u.role === roleFilter;
-    const term = search.toLowerCase();
+  // Format Firestore Timestamp or string date
+  function formatDate(value) {
+    if (!value) return "—";
+    if (value.seconds != null || value._seconds != null) {
+      const seconds = value.seconds ?? value._seconds;
+      const d = new Date(seconds * 1000);
+      return d.toLocaleString("en-KE", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+    if (typeof value === "string") {
+      const d = new Date(value);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleString("en-KE", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+      return value;
+    }
+    return String(value);
+  }
+
+  // Fetch all four user groups once and merge
+  useEffect(() => {
+    async function fetchAllUsers() {
+      try {
+        setLoading(true);
+        setLoadError("");
+
+        const endpoints = [
+          { role: "admin", url: "/api/admin-users" },
+          { role: "buyer", url: "/api/buyer-users" },
+          { role: "seller", url: "/api/seller-users" },
+          { role: "warehouse", url: "/api/warehouse-users" },
+        ];
+
+        const responses = await Promise.all(
+          endpoints.map((e) =>
+            fetch(e.url, { headers: { "Content-Type": "application/json" } })
+          )
+        );
+
+        const jsons = await Promise.all(responses.map((r) => r.json()));
+        console.log("ADMIN USERS MERGED:", responses.map((r) => r.status), jsons);
+
+        // If any request failed, just show an error but try to use whatever data came back
+        const anyError = responses.find((r) => !r.ok);
+        if (anyError) {
+          setLoadError("Some user lists failed to load. Showing partial data.");
+        }
+
+        // Each json is expected to be { users: [...] } or similar
+        const merged = jsons.flatMap((data, idx) => {
+          const role = endpoints[idx].role;
+          const list = data.users || data.admins || data.sellers || data.buyers || data.warehouses || [];
+          // ensure each user has a role field
+          return list.map((u) => ({ role, ...u, role: u.role || role }));
+        });
+
+        setUsers(merged);
+      } catch (err) {
+        console.error(err);
+        setLoadError("Network error loading users.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchAllUsers();
+  }, []);
+
+  const filtered = users.filter((u) => {
+    const matchesRole = roleFilter === "all" || u.role === roleFilter;
+    const term = search.toLowerCase().trim();
     const matchesSearch =
       !term ||
-      u.username.toLowerCase().includes(term) ||
-      `${u.firstName} ${u.lastName}`.toLowerCase().includes(term) ||
-      u.email.toLowerCase().includes(term) ||
-      u.phone.toLowerCase().includes(term);
+      (u.username && u.username.toLowerCase().includes(term)) ||
+      `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase().includes(term) ||
+      (u.email && u.email.toLowerCase().includes(term)) ||
+      (u.phone && u.phone.toLowerCase().includes(term));
     return matchesRole && matchesSearch;
   });
 
   function handleFormChange(e) {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleAddSubmit(e) {
+  async function handleAddSubmit(e) {
     e.preventDefault();
-    console.log("Add user payload (maps to /add-user):", {
-      ...form,
-      role: form.role, // admin/buyer/seller/warehouse
-    });
-    // later: POST to /add-user
-    setShowAdd(false);
-    setForm({
-      role: "admin",
-      firstName: "",
-      lastName: "",
-      username: "",
-      email: "",
-      phone: "",
-      address: "",
-      profileImage: "",
-    });
+    setSaveError("");
+    setSaveSuccess("");
+
+    const payload = {
+      username: form.username,
+      firstName: form.firstName,
+      lastName: form.lastName,
+      email: form.email,
+      phone: form.phone,
+      address: form.address,
+      role: form.role,
+      profileImage: form.profileImage || undefined,
+    };
+
+    try {
+      setSaving(true);
+      const res = await fetch("/api/add-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      console.log("ADD USER:", res.status, data);
+
+      if (!res.ok) {
+        setSaveError(data.error || "Failed to create user.");
+        return;
+      }
+
+      setSaveSuccess("User created successfully.");
+
+      if (data.user) {
+        // Ensure created user has a role for filtering
+        const newUser = { ...data.user, role: data.user.role || form.role };
+        setUsers((prev) => [...prev, newUser]);
+      }
+
+      setShowAdd(false);
+      setForm({
+        role: "admin",
+        firstName: "",
+        lastName: "",
+        username: "",
+        email: "",
+        phone: "",
+        address: "",
+        profileImage: "",
+      });
+    } catch (err) {
+      console.error(err);
+      setSaveError("Network error creating user.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -121,10 +199,17 @@ export default function AdminUsers({ onBack }) {
             <p className="text-sm text-slate-500">
               Manage AMAC admin, buyer, seller and warehouse users.
             </p>
+            {loadError && (
+              <p className="text-[11px] text-red-600 mt-1">{loadError}</p>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setShowAdd(true)}
+              onClick={() => {
+                setShowAdd(true);
+                setSaveError("");
+                setSaveSuccess("");
+              }}
               className="px-3 py-1.5 text-xs sm:text-sm rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
             >
               + Add user
@@ -146,7 +231,7 @@ export default function AdminUsers({ onBack }) {
           <div className="flex items-center gap-2 text-xs">
             <span className="text-slate-500">Role:</span>
             <div className="flex flex-wrap gap-1">
-              {ROLE_OPTIONS.map(r => (
+              {ROLE_OPTIONS.map((r) => (
                 <button
                   key={r.value}
                   type="button"
@@ -170,7 +255,7 @@ export default function AdminUsers({ onBack }) {
               <input
                 type="text"
                 value={search}
-                onChange={e => setSearch(e.target.value)}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, username, email…"
                 className="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
@@ -182,10 +267,10 @@ export default function AdminUsers({ onBack }) {
         <section className="bg-white rounded-2xl border border-slate-100">
           <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
             <p className="text-xs font-semibold text-slate-700">
-              Users ({filtered.length})
+              {loading ? "Loading users…" : `Users (${filtered.length})`}
             </p>
             <p className="text-[11px] text-slate-500">
-              Showing static data – ready for /admin-users, /buyer-users, etc.
+              Data merged from admin, buyer, seller, and warehouse user APIs.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -202,32 +287,16 @@ export default function AdminUsers({ onBack }) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map(u => (
-                  <tr key={u.id} className="hover:bg-slate-50/60">
-                    <td className="py-2.5 px-3 text-slate-800">
-                      {u.firstName} {u.lastName}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-700">
-                      {u.username}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-700">
-                      {u.email}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-700 capitalize">
-                      {u.role}
-                    </td>
-                    <td className="py-2.5 px-3 text-slate-700">
-                      {u.phone}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <StatusPill status={u.status} />
-                    </td>
-                    <td className="py-2.5 px-3 text-right text-slate-500">
-                      {u.createdAt}
+                {loading ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="py-6 px-3 text-center text-slate-400"
+                    >
+                      Loading users…
                     </td>
                   </tr>
-                ))}
-                {filtered.length === 0 && (
+                ) : filtered.length === 0 ? (
                   <tr>
                     <td
                       colSpan={7}
@@ -236,6 +305,32 @@ export default function AdminUsers({ onBack }) {
                       No users found for this filter.
                     </td>
                   </tr>
+                ) : (
+                  filtered.map((u) => (
+                    <tr key={u.id || u.userId} className="hover:bg-slate-50/60">
+                      <td className="py-2.5 px-3 text-slate-800">
+                        {(u.firstName || "") + " " + (u.lastName || "")}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700">
+                        {u.username}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700">
+                        {u.email}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700 capitalize">
+                        {u.role}
+                      </td>
+                      <td className="py-2.5 px-3 text-slate-700">
+                        {u.phone}
+                      </td>
+                      <td className="py-2.5 px-3">
+                        <StatusPill status={u.status} />
+                      </td>
+                      <td className="py-2.5 px-3 text-right text-slate-500">
+                        {formatDate(u.createdAt || u.createdOn)}
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
@@ -243,7 +338,7 @@ export default function AdminUsers({ onBack }) {
         </section>
       </main>
 
-      {/* Add user modal (simple overlay) */}
+      {/* Add user modal */}
       {showAdd && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200">
@@ -260,8 +355,15 @@ export default function AdminUsers({ onBack }) {
                   ✕
                 </button>
               </div>
+              {saveError && (
+                <p className="text-[11px] text-red-600">{saveError}</p>
+              )}
+              {saveSuccess && (
+                <p className="text-[11px] text-emerald-600">{saveSuccess}</p>
+              )}
               <p className="text-[11px] text-slate-500">
-                This maps to the /add-user API used by admin, buyer, seller and warehouse pages.
+                Maps to the /add-user API for admin, buyer, seller and
+                warehouse accounts.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -383,14 +485,16 @@ export default function AdminUsers({ onBack }) {
                   type="button"
                   onClick={() => setShowAdd(false)}
                   className="px-3 py-1.5 text-[11px] rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
+                  disabled={saving}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 text-[11px] rounded-full bg-emerald-600 text-white font-medium hover:bg-emerald-700"
+                  disabled={saving}
+                  className="px-4 py-1.5 text-[11px] rounded-full bg-emerald-600 text-white font-medium hover:bg-emerald-700 disabled:opacity-60"
                 >
-                  Add user
+                  {saving ? "Adding…" : "Add user"}
                 </button>
               </div>
             </form>
@@ -414,5 +518,14 @@ function StatusPill({ status }) {
       <span className={`${base} bg-amber-50 text-amber-700`}>Pending</span>
     );
   }
-  return <span className={`${base} bg-slate-100 text-slate-600`}>Disabled</span>;
+  if (status === "Disabled") {
+    return (
+      <span className={`${base} bg-slate-200 text-slate-700`}>Disabled</span>
+    );
+  }
+  return (
+    <span className={`${base} bg-slate-100 text-slate-600`}>
+      {status || "Unknown"}
+    </span>
+  );
 }

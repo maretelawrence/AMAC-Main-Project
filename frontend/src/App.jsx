@@ -1,11 +1,16 @@
 // src/App.jsx
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Marketplace from "./pages/Marketplace";
 import BuyerProducts from "./pages/BuyerProducts";
 import SellerAuctions from "./pages/SellerAuctions";
+import SellerListings from "./pages/SellerListings";
+import SellerOrders from "./pages/SellerOrders";
+import SellerOrderDetails from "./pages/SellerOrderDetails";
+import SellerWallet from "./pages/SellerWallet";        // NEW
+import CreateListing from "./pages/CreateListing";
 import CreateAuction from "./pages/CreateAuction";
 import AuctionDetails from "./pages/AuctionDetails";
 import PrepareOrder from "./pages/PrepareOrder";
@@ -14,7 +19,18 @@ import WarehouseDashboard from "./pages/WarehouseDashboard";
 
 function App() {
   const [screen, setScreen] = useState("landing");
-  const [user, setUser] = useState(null); // { uid, email } after login
+  const [user, setUser] = useState(null);
+  const [selectedAuctionId, setSelectedAuctionId] = useState(null);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
+
+  useEffect(() => {
+    const stored = localStorage.getItem("user");
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      setUser(parsed);
+      setScreen("dashboard");
+    }
+  }, []);
 
   if (screen === "landing") {
     return <Landing onLoginClick={() => setScreen("login")} />;
@@ -23,8 +39,9 @@ function App() {
   if (screen === "login") {
     return (
       <Login
-        onSuccess={(uid, email) => {
-          setUser({ uid, email });
+        onSuccess={(loggedInUser) => {
+          setUser(loggedInUser);
+          localStorage.setItem("user", JSON.stringify(loggedInUser));
           setScreen("dashboard");
         }}
       />
@@ -39,7 +56,10 @@ function App() {
     return (
       <BuyerProducts
         onBack={() => setScreen("dashboard")}
-        onViewAuction={() => setScreen("buyer-auction-details")}
+        onViewAuction={(auctionId) => {
+          setSelectedAuctionId(auctionId);
+          setScreen("buyer-auction-details");
+        }}
         onPrepareOrder={() => setScreen("prepare-order")}
       />
     );
@@ -54,9 +74,56 @@ function App() {
       <SellerAuctions
         onBack={() => setScreen("dashboard")}
         onCreateAuction={() => setScreen("create-auction")}
-        onViewAuction={() => setScreen("seller-auction-details")}
+        onViewAuction={(auctionId) => {
+          setSelectedAuctionId(auctionId);
+          setScreen("seller-auction-details");
+        }}
       />
     );
+  }
+
+  if (screen === "seller-listings") {
+    return (
+      <SellerListings
+        onBack={() => setScreen("dashboard")}
+        onCreateListing={() => setScreen("create-listing")}
+        onViewListing={(listingId) => {
+          console.log("VIEW LISTING", listingId);
+        }}
+      />
+    );
+  }
+
+  if (screen === "create-listing") {
+    return <CreateListing onBack={() => setScreen("seller-listings")} />;
+  }
+
+  if (screen === "seller-orders") {
+    return (
+      <SellerOrders
+        onBack={() => setScreen("dashboard")}
+        onViewOrder={(orderId) => {
+          setSelectedOrderId(orderId);
+          setScreen("seller-order-details");
+        }}
+      />
+    );
+  }
+
+  if (screen === "seller-order-details") {
+    return (
+      <SellerOrderDetails
+        orderId={selectedOrderId}
+        onBack={() => {
+          setSelectedOrderId(null);
+          setScreen("seller-orders");
+        }}
+      />
+    );
+  }
+
+  if (screen === "seller-wallet") {
+    return <SellerWallet onBack={() => setScreen("dashboard")} />; // NEW
   }
 
   if (screen === "create-auction") {
@@ -67,7 +134,11 @@ function App() {
     return (
       <AuctionDetails
         mode="seller"
-        onBack={() => setScreen("seller-auctions")}
+        auctionId={selectedAuctionId}
+        onBack={() => {
+          setSelectedAuctionId(null);
+          setScreen("seller-auctions");
+        }}
       />
     );
   }
@@ -76,7 +147,11 @@ function App() {
     return (
       <AuctionDetails
         mode="buyer"
-        onBack={() => setScreen("buyer-products")}
+        auctionId={selectedAuctionId}
+        onBack={() => {
+          setSelectedAuctionId(null);
+          setScreen("buyer-products");
+        }}
       />
     );
   }
@@ -89,16 +164,22 @@ function App() {
     return <WarehouseDashboard onBack={() => setScreen("dashboard")} />;
   }
 
+  // Default: dashboard
   return (
     <Dashboard
       user={user}
+      activeView={screen}
       onLogout={() => {
         setUser(null);
+        localStorage.removeItem("user");
         setScreen("landing");
       }}
       onOpenMarketplace={() => setScreen("marketplace")}
       onOpenBuyerProducts={() => setScreen("buyer-products")}
       onOpenSellerAuctions={() => setScreen("seller-auctions")}
+      onOpenSellerListings={() => setScreen("seller-listings")}
+      onOpenSellerOrders={() => setScreen("seller-orders")}
+      onOpenSellerWallet={() => setScreen("seller-wallet")}   // NEW
       onOpenAdminUsers={() => setScreen("admin-users")}
       onOpenWarehouse={() => setScreen("warehouse-dashboard")}
     />
