@@ -1,0 +1,575 @@
+/* 1) IMPORT FONT MUST BE FIRST */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap");
+
+/* 2) TAILWIND DIRECTIVES */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 3) GLOBALS */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Optional: page fade-in animation used by popup */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* 4) YOUR FULL CUSTOM STYLES */
+
+/* RESET / BASE */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #f3f4f6;
+  font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #111827;
+}
+
+/* LOGIN PAGE */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  padding: 32px 32px 40px;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+  text-align: left;
+}
+
+.login-card h2 {
+  font-size: 24px;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.login-card p {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.error-text {
+  color: #dc2626;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-group label {
+  font-size: 13px;
+  color: #4b5563;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-group input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+}
+
+.options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-top: 4px;
+  margin-bottom: 20px;
+}
+
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: #4b5563;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #10b981;
+  cursor: pointer;
+}
+
+.btn-login {
+  width: 100%;
+  padding: 12px;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  transition: background 0.15s, transform 0.05s, box-shadow 0.05s;
+}
+
+.btn-login:hover {
+  background: #059669;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+}
+
+.btn-login:active {
+  transform: translateY(1px);
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.2);
+}
+
+.divider {
+  text-align: center;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #9ca3af;
+  position: relative;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 30%;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.divider::before {
+  left: 0;
+}
+
+.divider::after {
+  right: 0;
+}
+
+.social-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.social-button {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.facebook {
+  background: #3b5998;
+}
+
+.twitter {
+  background: #1da1f2;
+}
+
+.google {
+  background: #ea4335;
+}
+
+/* LOGIN POPUP */
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 5%;
+  z-index: 9999;
+}
+
+.popup-content {
+  background: #ffffff;
+  padding: 24px 24px 28px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+  position: relative;
+  animation: fadeIn 0.3s ease-out;
+  box-shadow: 0 10px 35px rgba(15, 23, 42, 0.25);
+}
+
+.popup-content h2 {
+  margin-top: 0;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+.popup-content p {
+  font-size: 13px;
+  color: #6b7280;
+  margin-bottom: 16px;
+}
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #6b7280;
+}
+
+/* LANDING PAGE */
+.landing-page {
+  background: radial-gradient(circle at top left, #ecfeff, #f3f4f6 55%);
+  min-height: 100vh;
+}
+
+/* NAVBAR */
+.lp-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.lp-topbar {
+  background: #0f172a;
+  color: #e5e7eb;
+  font-size: 12px;
+  padding: 4px 16px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lp-nav-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-logo {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f766e;
+}
+
+.lp-nav-main nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.lp-nav-main nav a {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.lp-nav-main nav a:hover {
+  color: #0f172a;
+}
+
+.lp-nav-login {
+  margin-left: 4px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: none;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* HERO */
+.lp-hero {
+  position: relative;
+  min-height: 70vh;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  padding: 40px 16px 64px;
+}
+
+.lp-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 118, 110, 0.95), rgba(8, 47, 73, 0.95));
+}
+
+.lp-hero-content {
+  position: relative;
+  max-width: 900px;
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .lp-hero-content {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center;
+  }
+}
+
+.lp-hero h2 {
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+  opacity: 0.9;
+}
+
+.lp-hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 10px;
+}
+
+@media (min-width: 900px) {
+  .lp-hero h1 {
+    font-size: 40px;
+  }
+}
+
+.lp-hero h3,
+.lp-hero p {
+  font-size: 14px;
+  opacity: 0.9;
+  max-width: 520px;
+}
+
+.lp-hero-buttons {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lp-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  border: 1px solid transparent;
+}
+
+.lp-btn-primary {
+  background: #f97316;
+  color: #ffffff;
+}
+
+.lp-btn-outline {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(229, 231, 235, 0.8);
+}
+
+/* FEATURES SECTION */
+.lp-section {
+  padding: 60px 16px 70px;
+  background: #f9fafb;
+}
+
+.lp-section h2 {
+  text-align: center;
+  margin-bottom: 8px;
+  font-size: 22px;
+}
+
+.lp-section-subtitle {
+  text-align: center;
+  margin: 0 auto 32px;
+  max-width: 520px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.lp-features-grid {
+  display: grid;
+  gap: 18px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .lp-features-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.lp-feature-card {
+  background: #ffffff;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06);
+}
+
+.lp-feature-card h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.lp-feature-card p {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* BUSINESS SECTION */
+.lp-business {
+  background: #f3f4f6;
+}
+
+.lp-business-grid {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 900px) {
+  .lp-business-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr);
+    align-items: center;
+  }
+}
+
+.lp-business-image {
+  min-height: 220px;
+  border-radius: 16px;
+  background: url("/public/images/landing/trade4.jpg") center/cover no-repeat;
+}
+
+.lp-business-copy h2 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.lp-business-copy ul {
+  padding-left: 18px;
+  margin: 0 0 12px;
+  color: #4b5563;
+  font-size: 14px;
+}
+
+.lp-business-copy p {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+/* FOOTER */
+.lp-footer {
+  background: #020617;
+  color: #e5e7eb;
+  padding: 40px 16px 20px;
+}
+
+.lp-footer-grid {
+  display: grid;
+  gap: 24px;
+  max-width: 1000px;
+  margin: 0 auto 20px;
+}
+
+@media (min-width: 768px) {
+  .lp-footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.lp-footer-grid h4 {
+  margin-bottom: 12px;
+}
+
+.lp-footer-grid ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lp-footer-grid li {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.lp-footer-grid form {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lp-footer-grid input {
+  flex: 1;
+  padding: 8px;
+  border-radius: 999px;
+  border: 1px solid #374151;
+  background: #020617;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.lp-footer-grid button {
+  padding: 8px 10px;
+  border-radius: 999px;
+  border: none;
+  background: #10b981;
+  color: #ffffff;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lp-footer-bottom {
+  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
+  border-top: 1px solid #111827;
+  padding-top: 10px;
+}
