@@ -9,58 +9,58 @@ export default function Login({ onSuccess }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
- async function handleSubmit(e) {
-  e.preventDefault();
-  setError("");
-  setLoading(true);
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-  try {
-    if (!isSignup) {
-      // LOGIN via PHP backend
-      const formData = new URLSearchParams();
-      formData.append("email", email);
-      formData.append("password", password);
-      if (remember) formData.append("remember", "on");
+    try {
+      if (!isSignup) {
+        // LOGIN via API
+        const res = await fetch("/api/login/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
 
-      const res = await fetch("https://amac-apis.onrender.com/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: formData.toString(),
-        credentials: "include",
-      });
+        const data = await res.json();
 
-      if (res.status === 200 || res.status === 302) {
-        if (onSuccess) onSuccess();
+        if (res.ok) {
+          // Login successful – store user info locally
+          localStorage.setItem("user", JSON.stringify(data));
+
+          if (onSuccess) onSuccess();
+        } else {
+          setError(
+            data.error || "Login failed. Please check your email and password."
+          );
+        }
       } else {
-        setError("Login failed. Please check your email and password.");
-      }
-    } else {
-      // SIGNUP via AMAC API
-      const res = await fetch("https://amac-apis.onrender.com/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+        // SIGNUP via API
+        const res = await fetch("/api/register/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
 
-      const data = await res.json();
+        const data = await res.json();
 
-      if (res.ok) {
-        // Signup success: switch back to login mode
-        setIsSignup(false);
-        setPassword("");
-        setError("Account created. Please log in.");
-      } else {
-        setError(data.error || "Error creating account.");
+        if (res.ok) {
+          // Signup success: switch back to login mode
+          setIsSignup(false);
+          setPassword("");
+          setError("Account created. Please log in.");
+        } else {
+          setError(data.error || "Error creating account.");
+        }
       }
+    } catch (err) {
+      console.error(err);
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
     }
-  } catch (err) {
-    console.error(err);
-    setError("Network error. Please try again.");
-  } finally {
-    setLoading(false);
   }
-}
-
 
   function handleForgotSubmit(e) {
     e.preventDefault();
@@ -108,7 +108,7 @@ export default function Login({ onSuccess }) {
                 type="email"
                 placeholder="Enter Email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value)}
                 required
                 className="block w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
@@ -122,7 +122,7 @@ export default function Login({ onSuccess }) {
                 type="password"
                 placeholder={isSignup ? "Create a password" : "Enter password"}
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 className="block w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
               />
@@ -134,7 +134,7 @@ export default function Login({ onSuccess }) {
                   <input
                     type="checkbox"
                     checked={remember}
-                    onChange={e => setRemember(e.target.checked)}
+                    onChange={(e) => setRemember(e.target.checked)}
                     className="h-4 w-4 text-emerald-600 border-slate-300 rounded"
                   />
                   Remember me
@@ -164,8 +164,8 @@ export default function Login({ onSuccess }) {
                     ? "Creating account..."
                     : "Logging in..."
                   : isSignup
-                    ? "Create account"
-                    : "Log In"}
+                  ? "Create account"
+                  : "Log In"}
               </span>
             </button>
 
@@ -233,7 +233,7 @@ export default function Login({ onSuccess }) {
       {showForgot && (
         <div
           className="popup-overlay"
-          onClick={e => e.target === e.currentTarget && setShowForgot(false)}
+          onClick={(e) => e.target === e.currentTarget && setShowForgot(false)}
         >
           <div className="popup-content">
             <span className="close-btn" onClick={() => setShowForgot(false)}>
