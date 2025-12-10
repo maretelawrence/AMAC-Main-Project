@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
 // Prepare user data
 $fullName = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
 $email = $_SESSION['email'] ?? '';
-$phone = $_SESSION['phone'] ?? '';
+$phone = $_SESSION['phone'] ?? 'test';
 $address = $_SESSION['address'] ?? '';
 $username = $_SESSION['username'] ?? '';
 $role = $_SESSION['role'] ?? '';
@@ -28,9 +28,9 @@ $profileImage = $_SESSION['profile_image'] ?? 'https://encrypted-tbn0.gstatic.co
                         <h4 class="card-title">My Profile</h4>
                     </div>
                     <div class="card-body text-center">
-                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkfS2AztLp2OIzwRRI7_O9dLKJx_fwaRwSkQ&s" alt="Profile Picture"
-                            class="rounded-circle mb-3" width="150" height="150">
-                             <h5 class="mb-1 py-2 fw-bold"><?= htmlspecialchars($username) ?></h5>
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQkfS2AztLp2OIzwRRI7_O9dLKJx_fwaRwSkQ&s"
+                            alt="Profile Picture" class="rounded-circle mb-3" width="150" height="150">
+                        <h5 class="mb-1 py-2 fw-bold"><?= htmlspecialchars($username) ?></h5>
                         <h5 class="mb-1 fw-bold"><?= htmlspecialchars($fullName) ?></h5>
                         <p class="text-muted  py2"><?= htmlspecialchars($email) ?></p>
                         <button type="button" class="btn btn-primary form-control fw-bold  my-4" data-bs-toggle="modal"
@@ -99,7 +99,7 @@ $profileImage = $_SESSION['profile_image'] ?? 'https://encrypted-tbn0.gstatic.co
                                 <input type="file" class="form-control" id="profileImage" name="profile_image">
                             </div>
 
-                           
+
                         </form>
                     </div>
                 </div>

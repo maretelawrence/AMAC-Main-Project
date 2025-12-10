@@ -3,9 +3,9 @@ session_start(); // Start session
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    // Redirect to login page if not logged in
-    header('Location: ?url=login'); // No spaces
-    exit();
+  // Redirect to login page if not logged in
+  header('Location: ?url=login'); // No spaces
+  exit();
 }
 ?>
 
@@ -48,7 +48,7 @@ if (!isset($_SESSION['user_id'])) {
   <!-- CSS Files -->
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/bootstrap.min.css" />
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/plugins.min.css" />
-  <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/kaiadmin.min.css" />
+  <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/AMAC.min.css" />
 
 
   <link rel="stylesheet" href="<?= $base_url ?>/public/css/main/demo.css" />

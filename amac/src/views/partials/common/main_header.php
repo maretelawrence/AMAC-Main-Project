@@ -4,7 +4,7 @@
             <!-- Logo Header -->
             <div class="logo-header" data-background-color="dark">
                 <a href="index.html" class="logo">
-                    <img src="<?= $base_url ?>/public/images/main/kaiadmin/logo_light.svg" alt="navbar brand"
+                    <img src="<?= $base_url ?>/public/images/main/AMAC/logo_light.svg" alt="navbar brand"
                         class="navbar-brand" height="20" />
                 </a>
                 <div class="nav-toggle">
@@ -260,7 +260,7 @@
                             </div>
                             <span class="profile-username">
                                 <span class="op-7">Hi,</span>
-                                <span class="fw-bold"><?php echo $_SESSION['username']?></span>
+                                <span class="fw-bold"><?php echo $_SESSION['username'] ?></span>
                             </span>
                         </a>
                         <ul class="dropdown-menu dropdown-user animated fadeIn">
@@ -272,8 +272,8 @@
                                                 alt="image profile" class="avatar-img rounded" />
                                         </div>
                                         <div class="u-text">
-                                            <h4><?php echo $_SESSION['username']?></h4>
-                                            <p class="text-muted"><?php echo $_SESSION['email']?></p>
+                                            <h4><?php echo $_SESSION['username'] ?></h4>
+                                            <p class="text-muted"><?php echo $_SESSION['email'] ?></p>
                                             <a href="profile.html" class="btn btn-xs btn-secondary btn-sm">View
                                                 Profile</a>
                                         </div>
@@ -287,7 +287,7 @@
                                     <div class="dropdown-divider"></div>
                                     <a class="dropdown-item" href="#">Account Setting</a>
                                     <div class="dropdown-divider"></div>
-                                   <a class="dropdown-item" href="<?= $base_url ?>/?url=logout">Logout</a>
+                                    <a class="dropdown-item" href="<?= $base_url ?>/?url=logout">Logout</a>
 
                                 </li>
                             </div>

@@ -15,7 +15,10 @@ $(".changeBodyBackgroundFullColor").on("click", function () {
     $("body").attr("data-background-full", $(this).attr("data-color"));
   }
 
-  $(this).parent().find(".changeBodyBackgroundFullColor").removeClass("selected");
+  $(this)
+    .parent()
+    .find(".changeBodyBackgroundFullColor")
+    .removeClass("selected");
   $(this).addClass("selected");
   layoutsColors();
   getCheckmark();
@@ -39,7 +42,10 @@ $(".changeTopBarColor").on("click", function () {
   if ($(this).attr("data-color") == "default") {
     $(".main-header .navbar-header").removeAttr("data-background-color");
   } else {
-    $(".main-header .navbar-header").attr("data-background-color", $(this).attr("data-color"));
+    $(".main-header .navbar-header").attr(
+      "data-background-color",
+      $(this).attr("data-color")
+    );
   }
 
   $(this).parent().find(".changeTopBarColor").removeClass("selected");
@@ -72,9 +78,15 @@ $(".changeBackgroundColor").on("click", function () {
 function customCheckColor() {
   var logoHeader = $(".logo-header").attr("data-background-color");
   if (logoHeader !== "white") {
-    $(".logo-header .navbar-brand").attr("src", "assets/img/kaiadmin/logo_light.svg");
+    $(".logo-header .navbar-brand").attr(
+      "src",
+      "assets/img/AMAC/logo_light.svg"
+    );
   } else {
-    $(".logo-header .navbar-brand").attr("src", "assets/img/kaiadmin/logo_dark.svg");
+    $(".logo-header .navbar-brand").attr(
+      "src",
+      "assets/img/AMAC/logo_dark.svg"
+    );
   }
 }
 

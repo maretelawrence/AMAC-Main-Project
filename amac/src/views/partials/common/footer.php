@@ -105,19 +105,19 @@
 <!-- Sweet Alert -->
 <script src="<?= $base_url ?>/public/js/main/plugin/sweetalert/sweetalert.min.js"></script>
 
-<!-- Kaiadmin JS -->
-<script src="<?= $base_url ?>/public/js/main/kaiadmin.min.js"></script>
+<!-- AMAC JS -->
+<script src="<?= $base_url ?>/public/js/main/AMAC.min.js"></script>
 
-<!-- Kaiadmin DEMO methods, don't include it in your project! -->
+<!-- AMAC DEMO methods, don't include it in your project! -->
 <script src="<?= $base_url ?>/public/js/main/setting-demo.js"></script>
 <script src="<?= $base_url ?>/public/js/main/demo.js"></script>
 <!-- jQuery Scrollbar -->
 <script src="<?= $base_url ?>/public/js/main/plugin/jquery-scrollbar/jquery.scrollbar.min.js"></script>
 <!-- Datatables -->
 <script src="<?= $base_url ?>/public/js/main/plugin/datatables/datatables.min.js"></script>
-<!-- Kaiadmin JS -->
-<script src="<?= $base_url ?>/public/js/main/kaiadmin.min.js"></script>
-<!-- Kaiadmin DEMO methods, don't include it in your project! -->
+<!-- AMAC JS -->
+<script src="<?= $base_url ?>/public/js/main/AMAC.min.js"></script>
+<!-- AMAC DEMO methods, don't include it in your project! -->
 <script src="<?= $base_url ?>/public/js/main/setting-demo2.js"></script>
 <script>
   $(document).ready(function () {
