@@ -27,7 +27,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
             title: "Auctions",
             items: [
               ...(canAdmin
-                ? [{ label: "All Auctions", view: "all-auctions" }]
+                ? [{ label: "All Auctions", view: "admin-auctions" }]
                 : []),
               ...(canSeller
                 ? [{ label: "My Auctions", view: "seller-auctions" }]
@@ -35,7 +35,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
 
               // Product Listings
               ...(canAdmin
-                ? [{ label: "All Product Listings", view: "all-product-listings" }]
+                ? [{ label: "All Product Listings", view: "admin-products" }]
                 : []),
               ...(canSeller
                 ? [{ label: "My Product Listings", view: "seller-listings" }]
@@ -43,7 +43,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
 
               // Orders (Admin tracks all, Seller sees their own)
               ...(canAdmin
-                ? [{ label: "All Orders", view: "all-orders" }]
+                ? [{ label: "All Orders", view: "admin-orders" }]
                 : []),
               ...(canSeller
                 ? [{ label: "Order Requests", view: "seller-orders" }]
@@ -80,8 +80,8 @@ export default function Sidebar({ user, activeView, onNavigate }) {
           {
             title: "Seller Analytics",
             items: [
-              { label: "My Sales", view: "analytics-sales" },
-              { label: "My Auctions", view: "analytics-my-auctions" },
+              { label: "Sales analytics", view: "analytics-sales" },
+              { label: "Auction analytics", view: "analytics-my-auctions" },
             ],
           },
         ]
@@ -121,7 +121,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
               ...(canAdmin
                 ? [{ label: "All Orders", view: "all-orders" }]
                 : canSeller
-                ? [{ label: "Order Requests", view: "order-requests" }]
+                ? [{ label: "Order Requests", view: "seller-orders" }]
                 : canBuyer
                 ? [{ label: "My Orders", view: "my-orders" }]
                 : []),
