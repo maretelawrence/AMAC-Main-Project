@@ -32,7 +32,7 @@ export default function AdminUsers({ onBack }) {
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
 
-  // Format Firestore Timestamp or string date
+  // Format date (Firestore timestamp or string)
   function formatDate(value) {
     if (!value) return "—";
     if (value.seconds != null || value._seconds != null) {
@@ -62,7 +62,7 @@ export default function AdminUsers({ onBack }) {
     return String(value);
   }
 
-  // Fetch all four user groups once and merge
+  // Fetch all user groups and merge
   useEffect(() => {
     async function fetchAllUsers() {
       try {
@@ -83,20 +83,30 @@ export default function AdminUsers({ onBack }) {
         );
 
         const jsons = await Promise.all(responses.map((r) => r.json()));
-        console.log("ADMIN USERS MERGED:", responses.map((r) => r.status), jsons);
+        console.log(
+          "ADMIN USERS MERGED:",
+          responses.map((r) => r.status),
+          jsons
+        );
 
-        // If any request failed, just show an error but try to use whatever data came back
         const anyError = responses.find((r) => !r.ok);
         if (anyError) {
           setLoadError("Some user lists failed to load. Showing partial data.");
         }
 
-        // Each json is expected to be { users: [...] } or similar
         const merged = jsons.flatMap((data, idx) => {
           const role = endpoints[idx].role;
-          const list = data.users || data.admins || data.sellers || data.buyers || data.warehouses || [];
-          // ensure each user has a role field
-          return list.map((u) => ({...u, role: u.role || role }));
+          const list =
+            data.users ||
+            data.admins ||
+            data.sellers ||
+            data.buyers ||
+            data.warehouses ||
+            [];
+          return list.map((u) => ({
+            ...u,
+            role: u.role || role,
+          }));
         });
 
         setUsers(merged);
@@ -117,11 +127,19 @@ export default function AdminUsers({ onBack }) {
     const matchesSearch =
       !term ||
       (u.username && u.username.toLowerCase().includes(term)) ||
-      `${u.firstName || ""} ${u.lastName || ""}`.toLowerCase().includes(term) ||
+      `${u.firstName || ""} ${u.lastName || ""}`
+        .toLowerCase()
+        .includes(term) ||
       (u.email && u.email.toLowerCase().includes(term)) ||
       (u.phone && u.phone.toLowerCase().includes(term));
     return matchesRole && matchesSearch;
   });
+
+  // simple counts for summary chips
+  const totalAdmins = users.filter((u) => u.role === "admin").length;
+  const totalBuyers = users.filter((u) => u.role === "buyer").length;
+  const totalSellers = users.filter((u) => u.role === "seller").length;
+  const totalWarehouses = users.filter((u) => u.role === "warehouse").length;
 
   function handleFormChange(e) {
     const { name, value } = e.target;
@@ -163,7 +181,6 @@ export default function AdminUsers({ onBack }) {
       setSaveSuccess("User created successfully.");
 
       if (data.user) {
-        // Ensure created user has a role for filtering
         const newUser = { ...data.user, role: data.user.role || form.role };
         setUsers((prev) => [...prev, newUser]);
       }
@@ -187,20 +204,72 @@ export default function AdminUsers({ onBack }) {
     }
   }
 
+  function avatarInitials(u) {
+    const first = (u.firstName || "").trim();
+    const last = (u.lastName || "").trim();
+    const initials =
+      (first ? first[0] : "") + (last ? last[0] : !first && u.username ? u.username[0] : "");
+    return initials.toUpperCase() || "U";
+  }
+
+  function rolePill(role) {
+    const base =
+      "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium";
+    if (role === "admin") {
+      return (
+        <span className={`${base} bg-emerald-50 text-emerald-700`}>
+          Admin
+        </span>
+      );
+    }
+    if (role === "buyer") {
+      return (
+        <span className={`${base} bg-sky-50 text-sky-700`}>
+          Buyer
+        </span>
+      );
+    }
+    if (role === "seller") {
+      return (
+        <span className={`${base} bg-orange-50 text-orange-700`}>
+          Seller
+        </span>
+      );
+    }
+    if (role === "warehouse") {
+      return (
+        <span className={`${base} bg-slate-100 text-slate-700`}>
+          Warehouse
+        </span>
+      );
+    }
+    return (
+      <span className={`${base} bg-slate-100 text-slate-600`}>
+        {role || "Unknown"}
+      </span>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
-      {/* Top bar */}
-      <header className="bg-white border-b border-slate-200">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-emerald-700 via-sky-700 to-slate-900 text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
-              Admin – Users
+            <p className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-black/20">
+              Admin · Users
+            </p>
+            <h1 className="mt-2 text-xl sm:text-2xl font-bold">
+              Platform users
             </h1>
-            <p className="text-sm text-slate-500">
-              Manage AMAC admin, buyer, seller and warehouse users.
+            <p className="text-xs sm:text-sm text-emerald-50 mt-1">
+              View and manage AMAC admins, buyers, sellers, and warehouse
+              accounts.
             </p>
             {loadError && (
-              <p className="text-[11px] text-red-600 mt-1">{loadError}</p>
+              <p className="text-[11px] text-amber-200 mt-1">
+                {loadError}
+              </p>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -210,13 +279,13 @@ export default function AdminUsers({ onBack }) {
                 setSaveError("");
                 setSaveSuccess("");
               }}
-              className="px-3 py-1.5 text-xs sm:text-sm rounded-full bg-emerald-600 text-white hover:bg-emerald-700"
+              className="px-3 py-1.5 text-xs sm:text-sm rounded-full bg-white/95 text-emerald-700 border border-white/60 hover:bg-white shadow-sm"
             >
               + Add user
             </button>
             <button
               onClick={onBack}
-              className="px-3 py-1.5 text-xs sm:text-sm rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
+              className="px-3 py-1.5 text-xs sm:text-sm rounded-full bg-white/10 text-white border border-white/40 hover:bg-white/20"
             >
               ← Back to admin dashboard
             </button>
@@ -224,8 +293,32 @@ export default function AdminUsers({ onBack }) {
         </div>
       </header>
 
-      {/* Filters + table */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-4">
+      {/* Main */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {/* Summary chips */}
+        <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <SummaryChip
+            label="Total users"
+            value={loading ? "…" : users.length}
+            color="bg-slate-900 text-slate-50"
+          />
+          <SummaryChip
+            label="Admins"
+            value={loading ? "…" : totalAdmins}
+            color="bg-emerald-100 text-emerald-700"
+          />
+          <SummaryChip
+            label="Buyers"
+            value={loading ? "…" : totalBuyers}
+            color="bg-sky-100 text-sky-700"
+          />
+          <SummaryChip
+            label="Sellers / warehouses"
+            value={loading ? "…" : totalSellers + totalWarehouses}
+            color="bg-orange-50 text-orange-800"
+          />
+        </section>
+
         {/* Filters */}
         <section className="bg-white rounded-2xl border border-slate-100 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-2 text-xs">
@@ -249,7 +342,7 @@ export default function AdminUsers({ onBack }) {
           </div>
           <div className="w-full sm:w-64">
             <div className="relative">
-              <span className="absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <span className="absolute inset-y-0 left-3 flex items-center text-slate-400 text-xs">
                 🔍
               </span>
               <input
@@ -277,11 +370,9 @@ export default function AdminUsers({ onBack }) {
             <table className="min-w-full text-xs">
               <thead className="bg-slate-50 text-slate-500 uppercase">
                 <tr>
-                  <th className="text-left py-2.5 px-3">Full name</th>
-                  <th className="text-left py-2.5 px-3">Username</th>
-                  <th className="text-left py-2.5 px-3">Email</th>
+                  <th className="text-left py-2.5 px-3">User</th>
                   <th className="text-left py-2.5 px-3">Role</th>
-                  <th className="text-left py-2.5 px-3">Phone</th>
+                  <th className="text-left py-2.5 px-3">Contact</th>
                   <th className="text-left py-2.5 px-3">Status</th>
                   <th className="text-right py-2.5 px-3">Created at</th>
                 </tr>
@@ -290,7 +381,7 @@ export default function AdminUsers({ onBack }) {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={5}
                       className="py-6 px-3 text-center text-slate-400"
                     >
                       Loading users…
@@ -299,29 +390,40 @@ export default function AdminUsers({ onBack }) {
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={5}
                       className="py-6 px-3 text-center text-slate-400"
                     >
                       No users found for this filter.
                     </td>
                   </tr>
                 ) : (
-                  filtered.map((u) => (
-                    <tr key={u.id || u.userId} className="hover:bg-slate-50/60">
-                      <td className="py-2.5 px-3 text-slate-800">
-                        {(u.firstName || "") + " " + (u.lastName || "")}
+                  filtered.map((u, idx) => (
+                    <tr key={u.id || u.userId || idx} className="hover:bg-slate-50/60">
+                      <td className="py-2.5 px-3">
+                        <div className="flex items-center gap-2">
+                          <div className="h-7 w-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[11px] font-semibold">
+                            {avatarInitials(u)}
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-slate-800">
+                              {(u.firstName || "") + " " + (u.lastName || "") || u.username || "—"}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              @{u.username || "—"}
+                            </p>
+                          </div>
+                        </div>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700">
-                        {u.username}
+                      <td className="py-2.5 px-3">
+                        {rolePill(u.role)}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-700">
-                        {u.email}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-700 capitalize">
-                        {u.role}
-                      </td>
-                      <td className="py-2.5 px-3 text-slate-700">
-                        {u.phone}
+                      <td className="py-2.5 px-3">
+                        <p className="text-[11px] text-slate-700">
+                          {u.email || "—"}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {u.phone || "—"}
+                        </p>
                       </td>
                       <td className="py-2.5 px-3">
                         <StatusPill status={u.status} />
@@ -362,7 +464,7 @@ export default function AdminUsers({ onBack }) {
                 <p className="text-[11px] text-emerald-600">{saveSuccess}</p>
               )}
               <p className="text-[11px] text-slate-500">
-                Maps to the /add-user API for admin, buyer, seller and
+                Uses the /add-user API to create admin, buyer, seller, or
                 warehouse accounts.
               </p>
 
@@ -501,6 +603,19 @@ export default function AdminUsers({ onBack }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function SummaryChip({ label, value, color }) {
+  return (
+    <div
+      className={`rounded-2xl shadow-sm border border-slate-100 px-4 py-3 flex flex-col justify-between ${color}`}
+    >
+      <p className="text-[11px] uppercase tracking-wide opacity-80">
+        {label}
+      </p>
+      <p className="mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
 }

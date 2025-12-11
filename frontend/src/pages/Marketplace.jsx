@@ -6,7 +6,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-001",
     name: "Kenyan AA Coffee",
-    category: "exports",
+    category: "exports", // non-perishable
     supplier: "AMAC Trading House",
     price: 3200,
     unit: "60kg bag",
@@ -20,7 +20,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-002",
     name: "Black Tea CTC",
-    category: "exports",
+    category: "exports", // non-perishable
     supplier: "Highland Tea Co.",
     price: 2100,
     unit: "50kg sack",
@@ -34,7 +34,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-003",
     name: "Yellow Maize",
-    category: "grains",
+    category: "grains", // non-perishable
     supplier: "AgriCo Aggregators",
     price: 480,
     unit: "90kg bag",
@@ -48,7 +48,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-004",
     name: "Sugarcane for Milling",
-    category: "fresh",
+    category: "fresh", // perishable
     supplier: "River Valley Growers",
     price: 3500,
     unit: "tonne",
@@ -63,9 +63,8 @@ const MOCK_PRODUCTS = [
 
 const CATEGORY_OPTIONS = [
   { value: "all", label: "All commodities" },
-  { value: "fresh", label: "Fresh produce" },
-  { value: "grains", label: "Grains & staples" },
-  { value: "exports", label: "Exports (coffee, tea)" },
+  { value: "fresh", label: "Fresh (perishable)" },
+  { value: "non-perishable", label: "Non‑perishable" },
 ];
 
 export default function Marketplace({ onBack, activeView, user, onNavigate }) {
@@ -74,8 +73,15 @@ export default function Marketplace({ onBack, activeView, user, onNavigate }) {
   const [sortBy, setSortBy] = useState("name");
 
   const filtered = MOCK_PRODUCTS.filter((p) => {
-    const matchesCategory =
-      activeCategory === "all" || p.category === activeCategory;
+    // category filter
+    let matchesCategory = true;
+    if (activeCategory === "fresh") {
+      matchesCategory = p.category === "fresh";
+    } else if (activeCategory === "non-perishable") {
+      matchesCategory = p.category !== "fresh";
+    }
+
+    // search filter
     const term = search.toLowerCase();
     const matchesSearch =
       !term ||
@@ -120,8 +126,7 @@ export default function Marketplace({ onBack, activeView, user, onNavigate }) {
           </div>
         </header>
 
-        {/* Main content */}
-        <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
           {/* Filters row */}
           <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -156,7 +161,7 @@ export default function Marketplace({ onBack, activeView, user, onNavigate }) {
               </div>
             </div>
 
-            {/* Category chips */}
+            {/* Category chips: fresh vs non-perishable vs all */}
             <div className="flex flex-wrap gap-2">
               {CATEGORY_OPTIONS.map((cat) => (
                 <button
@@ -194,12 +199,17 @@ export default function Marketplace({ onBack, activeView, user, onNavigate }) {
                         alt={p.name}
                         className="w-full h-40 sm:h-44 object-cover"
                       />
-                      <div className="absolute top-2 left-2">
+                      <div className="absolute top-2 left-2 flex items-center">
                         <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] bg-black/60 text-white capitalize">
                           {p.category === "fresh" && "Fresh produce"}
                           {p.category === "grains" && "Grains & staples"}
                           {p.category === "exports" && "Export commodity"}
                         </span>
+                        {p.category === "fresh" && (
+                          <span className="ml-1 inline-flex px-2 py-0.5 rounded-full text-[10px] bg-red-50 text-red-700">
+                            Perishable
+                          </span>
+                        )}
                       </div>
                       {!p.inStock && (
                         <div className="absolute top-2 right-2">
