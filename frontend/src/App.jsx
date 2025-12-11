@@ -13,6 +13,10 @@ import SellerListings from "./pages/SellerListings";
 import SellerOrders from "./pages/SellerOrders";
 import SellerOrderDetails from "./pages/SellerOrderDetails";
 import SellerWallet from "./pages/SellerWallet";
+import SellerSalesAnalytics from "./pages/SellerSalesAnalytics";
+import SellerAuctionsAnalytics from "./pages/SellerAuctionsAnalytics";
+import MySubscription from "./pages/MySubscription";
+import MyTransactions from "./pages/MyTransactions";
 import CreateListing from "./pages/CreateListing";
 import CreateAuction from "./pages/CreateAuction";
 import AuctionDetails from "./pages/AuctionDetails";
@@ -22,8 +26,20 @@ import AdminAuctions from "./pages/AdminAuctions";
 import AdminOrders from "./pages/AdminOrders";
 import AdminProducts from "./pages/AdminProducts";
 import AdminSupportTickets from "./pages/AdminSupportTickets";
-import AdminBroadcast from "./pages/AdminBroadcast";      // NEW
+import AdminBroadcast from "./pages/AdminBroadcast"; 
+import AdminUsersAnalytics from "./pages/AdminUsersAnalytics";  
+import AdminTransactionsAnalytics from "./pages/AdminTransactionsAnalytics";
+import AdminAuctionsAnalytics from "./pages/AdminAuctionsAnalytics";
+import AdminSubscriptions from "./pages/AdminSubscriptions";
+import AdminTransactions from "./pages/AdminTransactions";
+import AdminBankDetails from "./pages/AdminBankDetails";
+import AdminNotifications from "./pages/AdminNotifications";
 import WarehouseDashboard from "./pages/WarehouseDashboard";
+import Profile from "./pages/Profile";
+import WarehouseReceived from "./pages/WarehouseReceived";
+import WarehouseStock from "./pages/WarehouseStock";
+import WarehouseDispatch from "./pages/WarehouseDispatch";
+
 
 function App() {
   const [screen, setScreen] = useState("landing");
@@ -73,6 +89,19 @@ function App() {
       />
     );
   }
+  if (screen === "profile") {
+    return (
+      <Profile
+        user={user}
+        onBack={() => setScreen("dashboard")}
+        onUserUpdate={(updated) => {
+          setUser(updated);
+          localStorage.setItem("user", JSON.stringify(updated));
+        }}
+      />
+    );
+  }
+
 
   if (screen === "buyer-products") {
     return (
@@ -100,6 +129,18 @@ function App() {
   }
 
   if (screen === "buyer-orders") {
+    return (
+      <BuyerOrders
+        onBack={() => setScreen("dashboard")}
+        onViewOrder={(orderId) => {
+          setSelectedBuyerOrderId(orderId);
+          setScreen("buyer-order-details");
+        }}
+      />
+    );
+  }
+
+  if (screen === "my-orders") {
     return (
       <BuyerOrders
         onBack={() => setScreen("dashboard")}
@@ -201,6 +242,43 @@ function App() {
     );
   }
 
+  
+  if (screen === "analytics-sales") {
+    return (
+      <SellerSalesAnalytics
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
+  if (screen === "analytics-my-auctions") {
+    return (
+      <SellerAuctionsAnalytics
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
+  if (screen === "my-subscription") {
+    return (
+      <MySubscription
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
+  if (screen === "my-transactions") {
+    return (
+      <MyTransactions
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
   if (screen === "buyer-auction-details") {
     return (
       <AuctionDetails
@@ -238,9 +316,67 @@ function App() {
     return <AdminBroadcast onBack={() => setScreen("dashboard")} />;
   }
 
+  if (screen === "analytics-users") {
+    return <AdminUsersAnalytics onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "analytics-transactions") {
+    return <AdminTransactionsAnalytics onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "analytics-auctions") {
+    return <AdminAuctionsAnalytics onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "all-subscriptions") {
+    return <AdminSubscriptions onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "all-transactions") {
+    return <AdminTransactions onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "bank-details") {
+    // For now, treat as admin overview if role is admin;
+    // later you can branch to user-specific page.
+    return <AdminBankDetails onBack={() => setScreen("dashboard")} />;
+  }
+
+  if (screen === "notifications") {
+    return <AdminNotifications user={user} onBack={() => setScreen("dashboard")} />;
+  }
+
   if (screen === "warehouse-dashboard") {
     return <WarehouseDashboard onBack={() => setScreen("dashboard")} />;
   }
+
+  if (screen === "warehouse-received") {
+    return (
+      <WarehouseReceived
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
+  if (screen === "warehouse-stock") {
+    return (
+      <WarehouseStock
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
+  if (screen === "warehouse-dispatch") {
+    return (
+      <WarehouseDispatch
+        user={user}
+        onBack={() => setScreen("dashboard")}
+      />
+    );
+  }
+
 
   // Default: dashboard
   return (
