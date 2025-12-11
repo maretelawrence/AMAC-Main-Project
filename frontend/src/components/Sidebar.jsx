@@ -24,12 +24,35 @@ export default function Sidebar({ user, activeView, onNavigate }) {
     ...(canSeller || canAdmin
       ? [
           {
-            title: "Seller",
+            title: "Auctions",
             items: [
-              { label: "My Auctions", view: "seller-auctions" },
-              { label: "Product Listings", view: "seller-listings" },
-              { label: "Orders", view: "seller-orders" },
-              { label: "Wallet", view: "seller-wallet" },
+              ...(canAdmin
+                ? [{ label: "All Auctions", view: "all-auctions" }]
+                : []),
+              ...(canSeller
+                ? [{ label: "My Auctions", view: "seller-auctions" }]
+                : []),
+
+              // Product Listings
+              ...(canAdmin
+                ? [{ label: "All Product Listings", view: "all-product-listings" }]
+                : []),
+              ...(canSeller
+                ? [{ label: "My Product Listings", view: "seller-listings" }]
+                : []),
+
+              // Orders (Admin tracks all, Seller sees their own)
+              ...(canAdmin
+                ? [{ label: "All Orders", view: "all-orders" }]
+                : []),
+              ...(canSeller
+                ? [{ label: "Order Requests", view: "seller-orders" }]
+                : []),
+
+              // Wallet (Seller only)
+              ...(canSeller
+                ? [{ label: "Wallet", view: "seller-wallet" }]
+                : []),
             ],
           },
         ]
@@ -42,8 +65,12 @@ export default function Sidebar({ user, activeView, onNavigate }) {
               { label: "Admin Users", view: "admin-users" },
               { label: "Warehouse / CMA", view: "warehouse-dashboard" },
               { label: "Analytics: Users", view: "analytics-users" },
-              { label: "Analytics: Transactions", view: "analytics-transactions" },
+              {
+                label: "Analytics: Transactions",
+                view: "analytics-transactions",
+              },
               { label: "Analytics: Auctions", view: "analytics-auctions" },
+              { label: "All Subscriptions", view: "all-subscriptions" },
             ],
           },
         ]
@@ -59,11 +86,11 @@ export default function Sidebar({ user, activeView, onNavigate }) {
           },
         ]
       : []),
-    ...(canBuyer
+    ...(canBuyer || canSeller
       ? [
           {
-            title: "Buyer Analytics",
-            items: [{ label: "My Purchases", view: "analytics-purchases" }],
+            title: "Subscriptions",
+            items: [{ label: "My Subscription", view: "my-subscription" }],
           },
         ]
       : []),
