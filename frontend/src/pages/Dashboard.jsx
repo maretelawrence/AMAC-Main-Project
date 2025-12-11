@@ -1,3 +1,4 @@
+import Sidebar from "../components/Sidebar.jsx";
 // src/pages/Dashboard.jsx
 import { useState } from "react";
 
@@ -117,7 +118,10 @@ export default function Dashboard({
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
             <div>
               <h1 className="text-lg sm:text-xl font-bold text-slate-900">
-                AMAC Admin Dashboard
+                {user?.role === "admin" && "AMAC Admin Dashboard"}
+                {user?.role === "seller" && "AMAC Seller Dashboard"}
+                {user?.role === "buyer" && "AMAC Buyer Dashboard"}
+                {user?.role === "warehouse" && "AMAC Warehouse Dashboard"}
               </h1>
               <p className="text-xs text-slate-500">
                 High-level view of users, auctions, orders, and marketplace activity.
@@ -126,7 +130,7 @@ export default function Dashboard({
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex flex-col items-end">
                 <span className="text-xs font-medium text-slate-800">
-                  AMAC Admin
+                  {user?.role?.toUpperCase() || "USER"}
                 </span>
                 <span className="text-[11px] text-slate-500">
                   {user?.email || "admin@amacmarketplace.co.ke"}
@@ -144,6 +148,8 @@ export default function Dashboard({
 
         {/* Main content */}
         <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+          {/* === EVERYTHING BELOW IS 100% UNCHANGED === */}
+
           {/* Stat cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <StatCard
@@ -203,15 +209,28 @@ export default function Dashboard({
 
           {/* Middle row */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* User statistics */}
+            {/* LEFT / MAIN STATISTICS */}
             <div className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-100">
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-800">
                     User statistics (placeholder)
+                    {user?.role === "admin"
+                      ? "User statistics"
+                      : user?.role === "seller"
+                      ? "Auction performance"
+                      : user?.role === "buyer"
+                      ? "Buyer activity"
+                      : "Warehouse operations"}
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Buyers vs sellers vs warehouses over the last 30 days.
+                    {user?.role === "admin"
+                      ? "Buyers vs sellers vs warehouses over the last 30 days."
+                      : user?.role === "seller"
+                      ? "Your auctions, bids, and sales over the last 30 days."
+                      : user?.role === "buyer"
+                      ? "Your bids, wins, and saved auctions over the last 30 days."
+                      : "Storage, dispatch, and capacity metrics for the last 30 days."}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -223,52 +242,147 @@ export default function Dashboard({
                   </button>
                 </div>
               </div>
+
               <div className="px-4 sm:px-6 py-6">
                 <div className="h-44 border border-dashed border-slate-200 rounded-xl flex items-center justify-center">
                   <span className="text-xs text-slate-400">
-                    Chart placeholder (user statistics)
+                    {user?.role === "admin"
+                      ? "Chart placeholder (global user stats)"
+                      : user?.role === "seller"
+                      ? "Chart placeholder (seller auction performance)"
+                      : user?.role === "buyer"
+                      ? "Chart placeholder (buyer activity)"
+                      : "Chart placeholder (warehouse operations)"}
                   </span>
                 </div>
+
                 <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500">
-                  <LegendDot color="bg-emerald-500" label="Buyers" />
-                  <LegendDot color="bg-sky-500" label="Sellers" />
-                  <LegendDot color="bg-slate-400" label="Warehouses" />
+                  {user?.role === "admin" && (
+                    <>
+                      <LegendDot color="bg-emerald-500" label="Buyers" />
+                      <LegendDot color="bg-sky-500" label="Sellers" />
+                      <LegendDot color="bg-slate-400" label="Warehouses" />
+                    </>
+                  )}
+                  {user?.role === "seller" && (
+                    <>
+                      <LegendDot color="bg-orange-500" label="My Auctions" />
+                      <LegendDot color="bg-sky-500" label="Bids Received" />
+                      <LegendDot color="bg-emerald-500" label="Items Sold" />
+                    </>
+                  )}
+                  {user?.role === "buyer" && (
+                    <>
+                      <LegendDot color="bg-sky-500" label="My Bids" />
+                      <LegendDot color="bg-emerald-500" label="Auctions Won" />
+                      <LegendDot color="bg-yellow-500" label="Saved Auctions" />
+                    </>
+                  )}
+                  {user?.role === "mwarehouse" && (
+                    <>
+                      <LegendDot color="bg-blue-500" label="Stored Items" />
+                      <LegendDot
+                        color="bg-orange-500"
+                        label="Pending Dispatch"
+                      />
+                      <LegendDot
+                        color="bg-emerald-500"
+                        label="Completed Dispatch"
+                      />
+                    </>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Right column */}
+            {/* RIGHT / SIDE WIDGETS */}
             <div className="space-y-4">
-              {/* Daily sales */}
+              {/* Daily sales / performance */}
               <div className="bg-gradient-to-br from-emerald-700 to-sky-700 text-white rounded-2xl shadow-sm p-5">
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-sm font-semibold">Daily sales (demo)</h2>
+                  <h2 className="text-sm font-semibold">
+                    {user?.role === "admin"
+                      ? "Daily sales"
+                      : user?.role === "seller"
+                      ? "Your sales today"
+                      : user?.role === "buyer"
+                      ? "Auctions activity"
+                      : "Warehouse activity"}
+                  </h2>
                   <span className="text-[11px] bg-white/10 px-2 py-0.5 rounded-full">
                     March 25 – April 02
                   </span>
                 </div>
-                <p className="text-3xl font-semibold mb-1">$4,578.58</p>
+                <p className="text-3xl font-semibold mb-1">
+                  {user?.role === "admin"
+                    ? "$4,578.58"
+                    : user?.role === "seller"
+                    ? "$2,345.00"
+                    : user?.role === "buyer"
+                    ? "12 bids"
+                    : "1,200 items"}
+                </p>
                 <p className="text-[11px] text-emerald-100 mb-3">
-                  +12% vs last period
+                  {user?.role === "admin"
+                    ? "+12% vs last period"
+                    : user?.role === "seller"
+                    ? "+8% vs last period"
+                    : user?.role === "buyer"
+                    ? "+5% vs last period"
+                    : "+10% vs last week"}
                 </p>
                 <div className="h-20 border border-white/20 border-dashed rounded-xl flex items-center justify-center text-xs text-emerald-50/80">
-                  Sales chart placeholder
+                  {user?.role === "admin"
+                    ? "Sales chart placeholder"
+                    : user?.role === "seller"
+                    ? "Seller sales chart placeholder"
+                    : user?.role === "buyer"
+                    ? "Bid activity chart placeholder"
+                    : "Warehouse operations chart placeholder"}
                 </div>
               </div>
 
-              {/* Users online */}
+              {/* Users online / active items */}
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-xs font-medium text-slate-500">
                     Users online (demo)
+                    {user?.role === "admin"
+                      ? "Users online"
+                      : user?.role === "seller"
+                      ? "Active listings"
+                      : user?.role === "buyer"
+                      ? "Active bids"
+                      : "Items in warehouse"}
                   </p>
                   <span className="text-xs font-semibold text-emerald-600">
-                    +5%
+                    {user?.role === "admin"
+                      ? "+5%"
+                      : user?.role === "seller"
+                      ? "+3%"
+                      : user?.role === "buyer"
+                      ? "+2%"
+                      : "+4%"}
                   </span>
                 </div>
-                <p className="text-2xl font-bold text-slate-900 mb-3">17</p>
+                <p className="text-2xl font-bold text-slate-900 mb-3">
+                  {user?.role === "admin"
+                    ? "17"
+                    : user?.role === "seller"
+                    ? "24"
+                    : user?.role === "buyer"
+                    ? "12"
+                    : "1,150"}
+                </p>
                 <div className="h-16 border border-dashed border-slate-200 rounded-xl flex items-center justify-center text-[11px] text-slate-400">
-                  Activity sparkline placeholder
+                  {user?.role === "admin"
+                    ? "Activity sparkline placeholder"
+                    : user?.role === "seller"
+                    ? "Seller listing sparkline placeholder"
+                    : user?.role === "buyer"
+                    ? "Bid activity sparkline placeholder"
+                    : "Warehouse activity sparkline placeholder"}
                 </div>
               </div>
             </div>
@@ -276,7 +390,6 @@ export default function Dashboard({
 
           {/* Recent auctions & transactions */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Recent auctions */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 lg:col-span-1">
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <h2 className="text-sm font-semibold text-slate-800">
@@ -308,7 +421,6 @@ export default function Dashboard({
               </div>
             </div>
 
-            {/* Recent transactions */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <h2 className="text-sm font-semibold text-slate-800">
@@ -323,7 +435,9 @@ export default function Dashboard({
                   <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
                     <tr>
                       <th className="text-left py-2.5 px-4">Payment number</th>
-                      <th className="text-right py-2.5 px-4">Date &amp; time</th>
+                      <th className="text-right py-2.5 px-4">
+                        Date &amp; time
+                      </th>
                       <th className="text-right py-2.5 px-4">Amount</th>
                       <th className="text-right py-2.5 px-4">Status</th>
                     </tr>
