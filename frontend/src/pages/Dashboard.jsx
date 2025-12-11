@@ -1,12 +1,116 @@
 import Sidebar from "../components/Sidebar.jsx";
 // src/pages/Dashboard.jsx
-export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
-  // default fallback
+import { useState } from "react";
+
+export default function Dashboard({
+  user,
+  activeView,
+  onLogout,
+  onOpenMarketplace,
+  // kept for compatibility but not used in admin nav:
+  onOpenBuyerProducts,
+  onOpenBuyerOrders,
+  onOpenBuyerWallet,
+  onOpenSellerAuctions,
+  onOpenSellerListings,
+  onOpenSellerOrders,
+  onOpenSellerWallet,
+  onOpenAdminUsers,
+  onOpenAdminAuctions,
+  onOpenAdminOrders,
+  onOpenAdminProducts,
+  onOpenAdminSupport,
+  onOpenAdminBroadcast,
+  onOpenWarehouse,
+}) {
+  const [adminOpen, setAdminOpen] = useState(true);
 
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Sidebar */}
-      <Sidebar user={user} activeView={activeView} onNavigate={onNavigate} />
+      <aside className="hidden md:flex md:flex-col w-60 bg-emerald-800 text-emerald-50">
+        <div className="h-16 flex items-center px-5 border-b border-emerald-700">
+          <div className="flex items-center gap-2">
+            <img
+              src="/images/logo.png"
+              alt="AMAC logo"
+              className="h-8 w-8 rounded-full object-cover"
+            />
+            <div className="leading-tight">
+              <p className="text-sm font-semibold">AMAC Marketplace</p>
+              <p className="text-[11px] text-emerald-100">Admin console</p>
+            </div>
+          </div>
+        </div>
+
+        <nav className="flex-1 px-3 py-4 space-y-4 text-sm">
+          {/* Dashboard */}
+          <div className="space-y-1">
+            <p className="px-2 text-[10px] uppercase tracking-wide text-emerald-200/70">
+              Dashboard
+            </p>
+            <SidebarLink
+              label="Overview"
+              active={activeView === "dashboard"}
+              onClick={undefined}
+            />
+          </div>
+
+          {/* Admin management (collapsible) */}
+          <div className="space-y-1">
+            <SectionHeader
+              label="Admin management"
+              open={adminOpen}
+              onToggle={() => setAdminOpen((v) => !v)}
+            />
+            {adminOpen && (
+              <>
+                <SidebarLink
+                  label="Users"
+                  active={activeView === "admin-users"}
+                  onClick={onOpenAdminUsers}
+                />
+                <SidebarLink
+                  label="Auctions"
+                  active={activeView === "admin-auctions"}
+                  onClick={onOpenAdminAuctions}
+                />
+                <SidebarLink
+                  label="Orders"
+                  active={activeView === "admin-orders"}
+                  onClick={onOpenAdminOrders}
+                />
+                <SidebarLink
+                  label="Products"
+                  active={activeView === "admin-products"}
+                  onClick={onOpenAdminProducts}
+                />
+                <SidebarLink
+                  label="Support tickets"
+                  active={activeView === "admin-support"}
+                  onClick={onOpenAdminSupport}
+                />
+                <SidebarLink
+                  label="Broadcast"
+                  active={activeView === "admin-broadcast"}
+                  onClick={onOpenAdminBroadcast}
+                />
+                <SidebarLink
+                  label="Warehouse / CMA"
+                  active={activeView === "warehouse-dashboard"}
+                  onClick={onOpenWarehouse}
+                />
+              </>
+            )}
+          </div>
+        </nav>
+
+        <div className="px-4 py-4 border-t border-emerald-700 text-xs text-emerald-100">
+          <p className="mb-1 font-medium text-emerald-50">Signed in as</p>
+          <p>{user?.email || "admin@amacmarketplace.co.ke"}</p>
+        </div>
+      </aside>
+
       {/* Main column */}
       <div className="flex-1 flex flex-col">
         {/* Top bar */}
@@ -20,17 +124,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
                 {user?.role === "warehouse" && "AMAC Warehouse Dashboard"}
               </h1>
               <p className="text-xs text-slate-500">
-                {user?.role === "admin" &&
-                  "Overview of platform activity across users, auctions, and orders."}
-
-                {user?.role === "seller" &&
-                  "Overview of your auctions, bids received, sales performance, and active listings."}
-
-                {user?.role === "buyer" &&
-                  "Overview of your bids, saved auctions, purchase history, and current engagements."}
-
-                {user?.role === "warehouse" &&
-                  "Overview of inventory, stored items, dispatch activities, and warehouse operations."}
+                High-level view of users, auctions, orders, and marketplace activity.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -39,7 +133,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
                   {user?.role?.toUpperCase() || "USER"}
                 </span>
                 <span className="text-[11px] text-slate-500">
-                  {user?.email}
+                  {user?.email || "admin@amacmarketplace.co.ke"}
                 </span>
               </div>
               <button
@@ -52,147 +146,65 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
           </div>
         </header>
 
-        {/* Main content (unchanged) */}
+        {/* Main content */}
         <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
           {/* === EVERYTHING BELOW IS 100% UNCHANGED === */}
 
           {/* Stat cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* ADMIN VIEW */}
-            {user?.role === "admin" && (
-              <>
-                <StatCard
-                  label="Transactions"
-                  value="1,294"
-                  description="Total processed"
-                  color="bg-emerald-100 text-emerald-700"
-                  icon="👥"
-                />
-                <StatCard
-                  label="Buyers"
-                  value="1,303"
-                  description="Registered accounts"
-                  color="bg-sky-100 text-sky-700"
-                  icon="🛒"
-                />
-                <StatCard
-                  label="Sellers"
-                  value="800"
-                  description="Active suppliers"
-                  color="bg-orange-100 text-orange-700"
-                  icon="🚚"
-                />
-                <StatCard
-                  label="Active auctions"
-                  value="1,001"
-                  description="Live trading events"
-                  color="bg-emerald-50 text-emerald-700"
-                  icon="✅"
-                />
-              </>
-            )}
+            <StatCard
+              label="Transactions"
+              value="1,294"
+              description="Total processed (demo)"
+              color="bg-emerald-100 text-emerald-700"
+              icon="👥"
+            />
+            <StatCard
+              label="Buyers"
+              value="1,303"
+              description="Registered accounts (demo)"
+              color="bg-sky-100 text-sky-700"
+              icon="🛒"
+            />
+            <StatCard
+              label="Sellers"
+              value="800"
+              description="Active suppliers (demo)"
+              color="bg-orange-100 text-orange-700"
+              icon="🚚"
+            />
+            <StatCard
+              label="Active auctions"
+              value="1,001"
+              description="Live trading events (demo)"
+              color="bg-emerald-50 text-emerald-700"
+              icon="✅"
+            />
+          </section>
 
-            {/* SELLER VIEW */}
-            {user?.role === "seller" && (
-              <>
-                <StatCard
-                  label="My Auctions"
-                  value="45"
-                  description="Auctions you created"
-                  color="bg-orange-100 text-orange-700"
-                  icon="📦"
-                />
-                <StatCard
-                  label="Bids Received"
-                  value="320"
-                  description="Total buyer bids"
-                  color="bg-sky-100 text-sky-700"
-                  icon="📈"
-                />
-                <StatCard
-                  label="Items Sold"
-                  value="87"
-                  description="Completed sales"
-                  color="bg-emerald-100 text-emerald-700"
-                  icon="💰"
-                />
-                <StatCard
-                  label="Active Listings"
-                  value="12"
-                  description="Currently live auctions"
-                  color="bg-purple-100 text-purple-700"
-                  icon="🟢"
-                />
-              </>
-            )}
-
-            {/* BUYER VIEW */}
-            {user?.role === "buyer" && (
-              <>
-                <StatCard
-                  label="My Bids"
-                  value="58"
-                  description="Total bids placed"
-                  color="bg-sky-100 text-sky-700"
-                  icon="🎯"
-                />
-                <StatCard
-                  label="Auctions Won"
-                  value="14"
-                  description="Successful purchases"
-                  color="bg-emerald-100 text-emerald-700"
-                  icon="🏆"
-                />
-                <StatCard
-                  label="Saved Auctions"
-                  value="23"
-                  description="Items you're watching"
-                  color="bg-yellow-100 text-yellow-700"
-                  icon="⭐"
-                />
-                <StatCard
-                  label="Live Auctions"
-                  value="250"
-                  description="Active marketplace events"
-                  color="bg-purple-100 text-purple-700"
-                  icon="📡"
-                />
-              </>
-            )}
-
-            {/* WAREHOUSE VIEW */}
-            {user?.role === "warehouse" && (
-              <>
-                <StatCard
-                  label="Stored Items"
-                  value="540"
-                  description="Current inventory"
-                  color="bg-blue-100 text-blue-700"
-                  icon="📦"
-                />
-                <StatCard
-                  label="Pending Dispatch"
-                  value="32"
-                  description="Awaiting shipment"
-                  color="bg-orange-100 text-orange-700"
-                  icon="🚚"
-                />
-                <StatCard
-                  label="Completed Dispatch"
-                  value="120"
-                  description="Delivered items"
-                  color="bg-emerald-100 text-emerald-700"
-                  icon="✔️"
-                />
-                <StatCard
-                  label="Warehouse Capacity"
-                  value="78%"
-                  description="Utilization level"
-                  color="bg-purple-100 text-purple-700"
-                  icon="📊"
-                />
-              </>
-            )}
+          {/* Marketplace quick view hero */}
+          <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <p className="text-[11px] uppercase tracking-wide text-emerald-600 font-semibold">
+                Buyer-facing marketplace
+              </p>
+              <h2 className="text-sm sm:text-base font-semibold text-slate-900 mt-1">
+                Preview the AMAC Marketplace as a buyer
+              </h2>
+              <p className="text-xs text-slate-500 mt-1 max-w-md">
+                Open the live marketplace catalog to see how commodities, prices,
+                and trade details appear to buyers in the Marketplace Portal.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onOpenMarketplace}
+                className="px-4 py-2 text-xs sm:text-sm rounded-full bg-gradient-to-r from-emerald-600 to-sky-600 text-white font-medium hover:from-emerald-700 hover:to-sky-700 shadow-sm"
+              >
+                Open marketplace view
+              </button>
+            </div>
           </section>
 
           {/* Middle row */}
@@ -202,6 +214,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <div>
                   <h2 className="text-sm font-semibold text-slate-800">
+                    User statistics (placeholder)
                     {user?.role === "admin"
                       ? "User statistics"
                       : user?.role === "seller"
@@ -287,6 +300,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
               {/* Daily sales / performance */}
               <div className="bg-gradient-to-br from-emerald-700 to-sky-700 text-white rounded-2xl shadow-sm p-5">
                 <div className="flex items-center justify-between mb-2">
+                  <h2 className="text-sm font-semibold">Daily sales (demo)</h2>
                   <h2 className="text-sm font-semibold">
                     {user?.role === "admin"
                       ? "Daily sales"
@@ -333,6 +347,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
                 <div className="flex items-center justify-between mb-1">
                   <p className="text-xs font-medium text-slate-500">
+                    Users online (demo)
                     {user?.role === "admin"
                       ? "Users online"
                       : user?.role === "seller"
@@ -378,7 +393,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 lg:col-span-1">
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <h2 className="text-sm font-semibold text-slate-800">
-                  Recent auctions
+                  Recent auctions (demo)
                 </h2>
                 <button className="text-xs text-slate-500 hover:text-emerald-600">
                   View all
@@ -409,7 +424,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 lg:col-span-2">
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
                 <h2 className="text-sm font-semibold text-slate-800">
-                  Recent transactions
+                  Recent transactions (demo)
                 </h2>
                 <button className="text-xs text-slate-500 hover:text-emerald-600">
                   View all
@@ -461,6 +476,20 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
         </main>
       </div>
     </div>
+  );
+}
+
+/* Collapsible section header */
+function SectionHeader({ label, open, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      className="w-full flex items-center justify-between px-2 py-1 text-[10px] uppercase tracking-wide text-emerald-200/70 hover:text-white"
+    >
+      <span>{label}</span>
+      <span className="text-[9px]">{open ? "−" : "+"}</span>
+    </button>
   );
 }
 

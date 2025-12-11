@@ -5,7 +5,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-001",
     name: "Kenyan AA Coffee",
-    category: "exports",
+    category: "exports", // non-perishable
     supplier: "AMAC Trading House",
     price: 3200,
     unit: "60kg bag",
@@ -19,7 +19,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-002",
     name: "Black Tea CTC",
-    category: "exports",
+    category: "exports", // non-perishable
     supplier: "Highland Tea Co.",
     price: 2100,
     unit: "50kg sack",
@@ -33,7 +33,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-003",
     name: "Yellow Maize",
-    category: "grains",
+    category: "grains", // non-perishable
     supplier: "AgriCo Aggregators",
     price: 480,
     unit: "90kg bag",
@@ -47,7 +47,7 @@ const MOCK_PRODUCTS = [
   {
     id: "P-004",
     name: "Sugarcane for Milling",
-    category: "fresh",
+    category: "fresh", // perishable
     supplier: "River Valley Growers",
     price: 3500,
     unit: "tonne",
@@ -62,9 +62,8 @@ const MOCK_PRODUCTS = [
 
 const CATEGORY_OPTIONS = [
   { value: "all", label: "All commodities" },
-  { value: "fresh", label: "Fresh produce" },
-  { value: "grains", label: "Grains & staples" },
-  { value: "exports", label: "Exports (coffee, tea)" },
+  { value: "fresh", label: "Fresh (perishable)" },
+  { value: "non-perishable", label: "Non‑perishable" },
 ];
 
 export default function Marketplace({ onBack }) {
@@ -72,9 +71,16 @@ export default function Marketplace({ onBack }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [sortBy, setSortBy] = useState("name");
 
-  const filtered = MOCK_PRODUCTS.filter(p => {
-    const matchesCategory =
-      activeCategory === "all" || p.category === activeCategory;
+  const filtered = MOCK_PRODUCTS.filter((p) => {
+    // category filter
+    let matchesCategory = true;
+    if (activeCategory === "fresh") {
+      matchesCategory = p.category === "fresh";
+    } else if (activeCategory === "non-perishable") {
+      matchesCategory = p.category !== "fresh";
+    }
+
+    // search filter
     const term = search.toLowerCase();
     const matchesSearch =
       !term ||
@@ -126,7 +132,7 @@ export default function Marketplace({ onBack }) {
                 <input
                   type="text"
                   value={search}
-                  onChange={e => setSearch(e.target.value)}
+                  onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search by commodity, supplier, origin…"
                   className="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
@@ -138,7 +144,7 @@ export default function Marketplace({ onBack }) {
               <span className="text-xs text-slate-500">Sort by</span>
               <select
                 value={sortBy}
-                onChange={e => setSortBy(e.target.value)}
+                onChange={(e) => setSortBy(e.target.value)}
                 className="px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="name">Name</option>
@@ -148,9 +154,9 @@ export default function Marketplace({ onBack }) {
             </div>
           </div>
 
-          {/* Category chips */}
+          {/* Category chips: fresh vs non-perishable vs all */}
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_OPTIONS.map(cat => (
+            {CATEGORY_OPTIONS.map((cat) => (
               <button
                 key={cat.value}
                 type="button"
@@ -175,7 +181,7 @@ export default function Marketplace({ onBack }) {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filtered.map(p => (
+              {filtered.map((p) => (
                 <article
                   key={p.id}
                   className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col"
@@ -186,12 +192,17 @@ export default function Marketplace({ onBack }) {
                       alt={p.name}
                       className="w-full h-40 sm:h-44 object-cover"
                     />
-                    <div className="absolute top-2 left-2">
+                    <div className="absolute top-2 left-2 flex items-center">
                       <span className="inline-flex px-2 py-0.5 rounded-full text-[11px] bg-black/60 text-white capitalize">
                         {p.category === "fresh" && "Fresh produce"}
                         {p.category === "grains" && "Grains & staples"}
                         {p.category === "exports" && "Export commodity"}
                       </span>
+                      {p.category === "fresh" && (
+                        <span className="ml-1 inline-flex px-2 py-0.5 rounded-full text-[10px] bg-red-50 text-red-700">
+                          Perishable
+                        </span>
+                      )}
                     </div>
                     {!p.inStock && (
                       <div className="absolute top-2 right-2">
@@ -226,7 +237,7 @@ export default function Marketplace({ onBack }) {
                       </div>
                       {p.certifications && p.certifications.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-3">
-                          {p.certifications.map(c => (
+                          {p.certifications.map((c) => (
                             <span
                               key={c}
                               className="inline-flex px-2 py-0.5 rounded-full text-[10px] bg-emerald-50 text-emerald-700"
@@ -245,7 +256,9 @@ export default function Marketplace({ onBack }) {
                             : "bg-slate-100 text-slate-400 cursor-not-allowed"
                         }`}
                       >
-                        {p.inStock ? "View trade details" : "Temporarily unavailable"}
+                        {p.inStock
+                          ? "View trade details"
+                          : "Temporarily unavailable"}
                       </button>
                     </div>
                   </div>
