@@ -96,7 +96,7 @@ export default function AdminUsers({ onBack }) {
           const role = endpoints[idx].role;
           const list = data.users || data.admins || data.sellers || data.buyers || data.warehouses || [];
           // ensure each user has a role field
-          return list.map((u) => ({ role, ...u, role: u.role || role }));
+          return list.map((u) => ({...u, role: u.role || role }));
         });
 
         setUsers(merged);
