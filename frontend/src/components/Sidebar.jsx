@@ -1,62 +1,117 @@
 // src/components/Sidebar.jsx
 export default function Sidebar({ user, activeView, onNavigate }) {
-  // Make role checks robust
   const role = user?.role?.toLowerCase() || "buyer"; // fallback
+
   const canAdmin = role === "admin";
   const canSeller = role === "seller";
   const canBuyer = role === "buyer";
-  const canWarehouse = role === "mwarehouse";
+  const canWarehouse = role === "warehouse" || role === "mwarehouse";
 
   const navItems = [
     {
       title: "Overview",
-      items: [{ label: "Dashboard overview", view: "dashboard" }],
+      items: [{ label: "Dashboard", view: "dashboard" }],
     },
     {
-      title: "Marketplace views",
+      title: "Marketplace",
       items: [
         { label: "Marketplace (view)", view: "marketplace" },
-        // Buyer Products should be visible for buyers AND admins
         ...(canBuyer || canAdmin
-          ? [{ label: "Buyer products (view)", view: "buyer-products" }]
+          ? [{ label: "Buyer Products", view: "buyer-products" }]
           : []),
       ],
     },
-    // Seller section
     ...(canSeller || canAdmin
       ? [
           {
             title: "Seller",
             items: [
-              { label: "Seller auctions", view: "seller-auctions" },
-              { label: "Seller product listings", view: "seller-listings" },
-              { label: "Seller orders", view: "seller-orders" },
-              { label: "Seller wallet", view: "seller-wallet" },
+              { label: "My Auctions", view: "seller-auctions" },
+              { label: "Product Listings", view: "seller-listings" },
+              { label: "Orders", view: "seller-orders" },
+              { label: "Wallet", view: "seller-wallet" },
             ],
           },
         ]
       : []),
-    // Admin tools
     ...(canAdmin
       ? [
           {
-            title: "Admin tools",
+            title: "Admin Tools",
             items: [
-              { label: "Admin users", view: "admin-users" },
+              { label: "Admin Users", view: "admin-users" },
               { label: "Warehouse / CMA", view: "warehouse-dashboard" },
+              { label: "Analytics: Users", view: "analytics-users" },
+              { label: "Analytics: Transactions", view: "analytics-transactions" },
+              { label: "Analytics: Auctions", view: "analytics-auctions" },
             ],
           },
         ]
       : []),
-    // Warehouse section
+    ...(canSeller
+      ? [
+          {
+            title: "Seller Analytics",
+            items: [
+              { label: "My Sales", view: "analytics-sales" },
+              { label: "My Auctions", view: "analytics-my-auctions" },
+            ],
+          },
+        ]
+      : []),
+    ...(canBuyer
+      ? [
+          {
+            title: "Buyer Analytics",
+            items: [{ label: "My Purchases", view: "analytics-purchases" }],
+          },
+        ]
+      : []),
     ...(canWarehouse
       ? [
           {
             title: "Warehouse",
-            items: [{ label: "Warehouse / CMA", view: "warehouse-dashboard" }],
+            items: [
+              { label: "Received Products", view: "warehouse-received" },
+              { label: "Stock Management", view: "warehouse-stock" },
+              { label: "Dispatch Products", view: "warehouse-dispatch" },
+            ],
           },
         ]
       : []),
+    {
+      title: "Profile",
+      items: [{ label: "My Profile", view: "profile" }],
+    },
+    ...(canAdmin || canSeller || canBuyer
+      ? [
+          {
+            title: "Transactions / Orders",
+            items: [
+              ...(canAdmin
+                ? [{ label: "All Transactions", view: "all-transactions" }]
+                : [{ label: "My Transactions", view: "my-transactions" }]),
+              ...(canAdmin
+                ? [{ label: "All Orders", view: "all-orders" }]
+                : canSeller
+                ? [{ label: "Order Requests", view: "order-requests" }]
+                : canBuyer
+                ? [{ label: "My Orders", view: "my-orders" }]
+                : []),
+            ],
+          },
+        ]
+      : []),
+    {
+      title: "Bank Details",
+      items: canWarehouse
+        ? []
+        : [{ label: "Bank Details", view: "bank-details" }],
+    },
+    {
+      title: "Notifications",
+      items: [{ label: "Notifications", view: "notifications" }],
+    },
   ];
 
   return (
