@@ -36,7 +36,7 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
             <div className="flex items-center gap-3">
               <div className="hidden sm:flex flex-col items-end">
                 <span className="text-xs font-medium text-slate-800">
-                  {user?.role?.toUpperCase() || "USER"}
+                  {user?.role?.toUpperCase() || user.role}
                 </span>
                 <span className="text-[11px] text-slate-500">
                   {user?.email}
