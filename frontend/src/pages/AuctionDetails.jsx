@@ -23,23 +23,33 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
           return;
         }
         const user = JSON.parse(stored);
-        const sellerId = user.uid; // adjust if backend uses different field
 
-        const res = await fetch("/api/seller-single-auction", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ auctionId, sellerId }),
-        });
+        let res;
+
+        if (isSeller) {
+          const sellerId = user.uid;
+          res = await fetch("/api/seller-single-auction", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ auctionId, sellerId }),
+          });
+        } else {
+          // Buyer mode: Buyer Auction details endpoint
+          res = await fetch("/api/buyer/auction-details", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ auctionId }),
+          });
+        }
 
         const data = await res.json();
-        console.log("SINGLE AUCTION:", res.status, data);
+        console.log("SINGLE AUCTION:", mode, res.status, data);
 
         if (!res.ok) {
           setError(data.error || "Failed to load auction.");
           return;
         }
 
-        // API docs: top-level auction fields + bids[]
         setAuction(data);
       } catch (err) {
         console.error(err);
@@ -55,7 +65,7 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
       setError("Missing auctionId.");
       setLoading(false);
     }
-  }, [auctionId]);
+  }, [auctionId, isSeller, mode]);
 
   async function handleCloseFromDetails() {
     try {
@@ -91,10 +101,7 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
         return;
       }
 
-      // Update local auction status
-      setAuction((prev) =>
-        prev ? { ...prev, status: "closed" } : prev
-      );
+      setAuction((prev) => (prev ? { ...prev, status: "closed" } : prev));
     } catch (err) {
       console.error(err);
       setActionError("Network error closing auction.");
@@ -114,7 +121,9 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
   if (error || !auction) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3">
-        <p className="text-xs text-red-600">{error || "Auction not found."}</p>
+        <p className="text-xs text-red-600">
+          {error || "Auction not found."}
+        </p>
         {onBack && (
           <button
             onClick={onBack}
@@ -127,7 +136,6 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
     );
   }
 
-  // Convenience vars from API shape
   const {
     auctionId: id,
     productListingId,
@@ -138,8 +146,8 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
     bids = [],
   } = auction;
 
-  const currency = "KES"; // placeholder until API includes currency
-  const unit = "units";   // placeholder
+  const currency = "KES";
+  const unit = "units";
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -296,7 +304,20 @@ export default function AuctionDetails({ onBack, mode = "seller", auctionId }) {
                 onClose={handleCloseFromDetails}
               />
             ) : (
-              <BuyerBidForm currency={currency} />
+              <BuyerBidForm
+                currency={currency}
+                auctionId={id}
+                onBidPlaced={(newBid) => {
+                  setAuction((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          currentBid: newBid ?? prev.currentBid,
+                        }
+                      : prev
+                  );
+                }}
+              />
             )}
           </div>
         </section>
@@ -371,13 +392,76 @@ function SellerActions({ status, closing, onClose }) {
   );
 }
 
-function BuyerBidForm({ currency }) {
+function BuyerBidForm({ currency, auctionId, onBidPlaced }) {
+  const [bid, setBid] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+
+    const numericBid = Number(bid);
+    if (!numericBid || numericBid <= 0) {
+      setError("Enter a valid bid amount.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+
+      const stored = localStorage.getItem("user");
+      if (!stored) {
+        setError("Not logged in.");
+        return;
+      }
+      const user = JSON.parse(stored);
+      const bidderId = user.uid;
+
+      const res = await fetch("/api/place-bid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          auctionId,
+          bidderId,
+          bid: numericBid,
+        }),
+      });
+
+      const data = await res.json();
+      console.log("PLACE BID:", res.status, data);
+
+      if (!res.ok) {
+        setError(data.error || "Could not place bid.");
+        return;
+      }
+
+      setBid("");
+      if (onBidPlaced) {
+        onBidPlaced(data.currentBid || numericBid);
+      }
+    } catch (err) {
+      console.error(err);
+      setError("Network error placing bid.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-3">
       <p className="text-sm font-semibold text-slate-800">
         Place a bid on this lot
       </p>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {error && (
+        <p className="text-[11px] text-red-600">
+          {error}
+        </p>
+      )}
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+      >
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
             Bid price ({currency} / unit)
@@ -385,6 +469,8 @@ function BuyerBidForm({ currency }) {
           <input
             type="number"
             min="0"
+            value={bid}
+            onChange={(e) => setBid(e.target.value)}
             className="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
             placeholder="e.g. 3500"
           />
@@ -401,11 +487,15 @@ function BuyerBidForm({ currency }) {
           />
         </div>
         <div className="flex items-end">
-          <button className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-full bg-gradient-to-r from-emerald-600 to-sky-600 text-white font-medium hover:from-emerald-700 hover:to-sky-700 shadow-sm">
-            Submit bid
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full px-3 py-2.5 text-xs sm:text-sm rounded-full bg-gradient-to-r from-emerald-600 to-sky-600 text-white font-medium hover:from-emerald-700 hover:to-sky-700 shadow-sm disabled:opacity-60"
+          >
+            {submitting ? "Submitting…" : "Submit bid"}
           </button>
         </div>
-      </div>
+      </form>
       <p className="text-[11px] text-slate-500">
         Your bid is binding if accepted by the seller. Final settlement and
         delivery will follow AMAC standard terms.
