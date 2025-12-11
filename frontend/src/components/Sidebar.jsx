@@ -1,6 +1,7 @@
 // src/components/Sidebar.jsx
 export default function Sidebar({ user, activeView, onNavigate }) {
-  const role = user?.role || "buyer"; // fallback
+  // Make role checks robust
+  const role = user?.role?.toLowerCase() || "buyer"; // fallback
   const canAdmin = role === "admin";
   const canSeller = role === "seller";
   const canBuyer = role === "buyer";
@@ -15,11 +16,13 @@ export default function Sidebar({ user, activeView, onNavigate }) {
       title: "Marketplace views",
       items: [
         { label: "Marketplace (view)", view: "marketplace" },
+        // Buyer Products should be visible for buyers AND admins
         ...(canBuyer || canAdmin
           ? [{ label: "Buyer products (view)", view: "buyer-products" }]
           : []),
       ],
     },
+    // Seller section
     ...(canSeller || canAdmin
       ? [
           {
@@ -33,6 +36,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
           },
         ]
       : []),
+    // Admin tools
     ...(canAdmin
       ? [
           {
@@ -44,6 +48,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
           },
         ]
       : []),
+    // Warehouse section
     ...(canWarehouse
       ? [
           {
@@ -56,6 +61,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
 
   return (
     <aside className="hidden md:flex md:flex-col w-60 bg-emerald-800 text-emerald-50">
+      {/* Logo */}
       <div className="h-16 flex items-center px-5 border-b border-emerald-700">
         <div className="flex items-center gap-2">
           <img
@@ -72,6 +78,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
         </div>
       </div>
 
+      {/* Navigation */}
       <nav className="flex-1 px-3 py-4 space-y-4 text-sm">
         {navItems.map((section, idx) => (
           <div className="space-y-1" key={idx}>
@@ -90,6 +97,7 @@ export default function Sidebar({ user, activeView, onNavigate }) {
         ))}
       </nav>
 
+      {/* Footer */}
       <div className="px-4 py-4 border-t border-emerald-700 text-xs text-emerald-100">
         <p className="mb-1 font-medium text-emerald-50">Signed in as</p>
         <p>{user?.email || "admin@amacmarketplace.co.ke"}</p>

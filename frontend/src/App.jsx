@@ -9,7 +9,7 @@ import SellerAuctions from "./pages/SellerAuctions";
 import SellerListings from "./pages/SellerListings";
 import SellerOrders from "./pages/SellerOrders";
 import SellerOrderDetails from "./pages/SellerOrderDetails";
-import SellerWallet from "./pages/SellerWallet";        // NEW
+import SellerWallet from "./pages/SellerWallet"; // NEW
 import CreateListing from "./pages/CreateListing";
 import CreateAuction from "./pages/CreateAuction";
 import AuctionDetails from "./pages/AuctionDetails";
@@ -27,6 +27,7 @@ function App() {
     const stored = localStorage.getItem("user");
     if (stored) {
       const parsed = JSON.parse(stored);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(parsed);
       setScreen("dashboard");
     }
@@ -49,13 +50,33 @@ function App() {
   }
 
   if (screen === "marketplace") {
-    return <Marketplace onBack={() => setScreen("dashboard")} />;
+    return (
+      <Marketplace
+        user={user}
+        onBack={() => setScreen("dashboard")}
+        activeView={screen}
+        onNavigate={(view) => setScreen(view)}
+        onLogout={() => {
+          setUser(null);
+          localStorage.removeItem("user");
+          setScreen("landing");
+        }}
+      />
+    );
   }
 
   if (screen === "buyer-products") {
     return (
       <BuyerProducts
+        user={user}
         onBack={() => setScreen("dashboard")}
+        activeView={screen}
+        onNavigate={(view) => setScreen(view)}
+        onLogout={() => {
+          setUser(null);
+          localStorage.removeItem("user");
+          setScreen("landing");
+        }}
         onViewAuction={(auctionId) => {
           setSelectedAuctionId(auctionId);
           setScreen("buyer-auction-details");
@@ -169,19 +190,12 @@ function App() {
     <Dashboard
       user={user}
       activeView={screen}
+      onNavigate={(view) => setScreen(view)}
       onLogout={() => {
         setUser(null);
         localStorage.removeItem("user");
         setScreen("landing");
       }}
-      onOpenMarketplace={() => setScreen("marketplace")}
-      onOpenBuyerProducts={() => setScreen("buyer-products")}
-      onOpenSellerAuctions={() => setScreen("seller-auctions")}
-      onOpenSellerListings={() => setScreen("seller-listings")}
-      onOpenSellerOrders={() => setScreen("seller-orders")}
-      onOpenSellerWallet={() => setScreen("seller-wallet")}   // NEW
-      onOpenAdminUsers={() => setScreen("admin-users")}
-      onOpenWarehouse={() => setScreen("warehouse-dashboard")}
     />
   );
 }
