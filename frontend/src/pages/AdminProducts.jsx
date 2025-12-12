@@ -8,6 +8,8 @@ export default function AdminProducts({ onBack }) {
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
 
+  const [detailsItem, setDetailsItem] = useState(null); // for popup
+
   useEffect(() => {
     async function fetchData() {
       try {
@@ -21,8 +23,6 @@ export default function AdminProducts({ onBack }) {
 
         const prodData = await prodRes.json();
         const listData = await listRes.json();
-        console.log("ADMIN PRODUCTS:", prodRes.status, prodData);
-        console.log("ADMIN LISTINGS:", listRes.status, listData);
 
         if (!prodRes.ok) {
           setError(prodData.error || "Failed to load products.");
@@ -46,32 +46,34 @@ export default function AdminProducts({ onBack }) {
     fetchData();
   }, []);
 
-  async function handleApprove(listingId, status) {
-    try {
-      setUpdatingId(listingId);
+  async function handleToggleApproval(listing) {
+    const newStatus = listing.isApproved ? "rejected" : "approved";
 
-      const body = {
-        listingId,
-        status, // "approved" or "rejected"
-        productType: "long-lasting",
-      };
+    try {
+      setUpdatingId(listing.listingId);
 
       const res = await fetch("/api/approve-product-listing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          listingId: listing.listingId,
+          status: newStatus,
+          productType: "long-lasting",
+        }),
       });
-      const data = await res.json();
-      console.log("APPROVE LISTING:", res.status, data);
 
+      const data = await res.json();
       if (!res.ok) {
         alert(data.error || "Failed to update listing.");
         return;
       }
 
+      // Update locally
       setListings((prev) =>
-        prev.map((l) =>
-          l.listingId === listingId ? { ...l, status } : l
+        prev.map((x) =>
+          x.listingId === listing.listingId
+            ? { ...x, isApproved: newStatus === "approved", status: newStatus }
+            : x
         )
       );
     } catch (err) {
@@ -82,34 +84,17 @@ export default function AdminProducts({ onBack }) {
     }
   }
 
-  function statusPill(status, isApproved) {
-    const s = (status || "").toLowerCase() || (isApproved ? "approved" : "pending");
-    const base =
-      "inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium";
-    if (s === "approved") {
-      return (
-        <span className={`${base} bg-emerald-50 text-emerald-700`}>
-          Approved
-        </span>
-      );
-    }
-    if (s === "pending") {
-      return (
-        <span className={`${base} bg-amber-50 text-amber-700`}>
-          Pending
-        </span>
-      );
-    }
-    if (s === "rejected") {
-      return (
-        <span className={`${base} bg-rose-50 text-rose-700`}>
-          Rejected
-        </span>
-      );
-    }
-    return (
-      <span className={`${base} bg-slate-100 text-slate-600`}>
-        {status || "Unknown"}
+  function statusPill(item) {
+    const approved = item.isApproved;
+    const s = approved ? "approved" : "pending";
+
+    return s === "approved" ? (
+      <span className="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full text-[11px] font-medium">
+        Approved
+      </span>
+    ) : (
+      <span className="bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full text-[11px] font-medium">
+        Pending
       </span>
     );
   }
@@ -139,9 +124,7 @@ export default function AdminProducts({ onBack }) {
               Manage master products and approve seller product listings.
             </p>
             {error && (
-              <p className="mt-1 text-[11px] text-amber-200">
-                {error}
-              </p>
+              <p className="mt-1 text-[11px] text-amber-200">{error}</p>
             )}
           </div>
           <button
@@ -179,15 +162,11 @@ export default function AdminProducts({ onBack }) {
           />
         </section>
 
-        {/* Products list */}
+        {/* Products table */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-100">
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
-            <h2 className="text-sm font-semibold text-slate-800">
-              Products
-            </h2>
-            <p className="text-xs text-slate-500">
-              {products.length} products
-            </p>
+            <h2 className="text-sm font-semibold text-slate-800">Products</h2>
+            <p className="text-xs text-slate-500">{products.length} products</p>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs sm:text-sm">
@@ -195,25 +174,20 @@ export default function AdminProducts({ onBack }) {
                 <tr>
                   <th className="text-left py-2.5 px-4">Name</th>
                   <th className="text-left py-2.5 px-4">Category</th>
+                  <th className="text-left py-2.5 px-4">Description</th>
                   <th className="text-left py-2.5 px-4">Product ID</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan={3}
-                      className="py-4 px-4 text-xs text-slate-500 text-center"
-                    >
+                    <td colSpan={3} className="py-4 px-4 text-center">
                       Loading…
                     </td>
                   </tr>
                 ) : products.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={3}
-                      className="py-4 px-4 text-xs text-slate-500 text-center"
-                    >
+                    <td colSpan={3} className="py-4 px-4 text-center">
                       No products found.
                     </td>
                   </tr>
@@ -223,14 +197,16 @@ export default function AdminProducts({ onBack }) {
                       key={p.productId || idx}
                       className="hover:bg-slate-50/70"
                     >
-                      <td className="py-2.5 px-4 text-xs text-slate-800">
-                        {p.name || "—"}
+                      <td className="py-2.5 px-4">{p.name || "—"}</td>
+                      <td className="py-2.5 px-4">{p.category || "—"}</td>
+                      <td className="py-2.5 px-4">
+                        {p.description
+                          ? p.description.split(" ").slice(0, 4).join(" ") + "…"
+                          : "—"}
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-slate-600">
-                        {p.category || "—"}
-                      </td>
-                      <td className="py-2.5 px-4 text-xs text-slate-500">
-                        {p.productId || "—"}
+
+                      <td className="py-2.5 px-4 text-slate-500">
+                        {p.productId?.slice(0, 5)}
                       </td>
                     </tr>
                   ))
@@ -240,7 +216,7 @@ export default function AdminProducts({ onBack }) {
           </div>
         </section>
 
-        {/* Listings with approve/reject */}
+        {/* Listings table */}
         <section className="bg-white rounded-2xl shadow-sm border border-slate-100">
           <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-100">
             <div>
@@ -251,17 +227,16 @@ export default function AdminProducts({ onBack }) {
                 Approve or reject seller-submitted listings.
               </p>
             </div>
-            <p className="text-xs text-slate-500">
-              {listings.length} listings
-            </p>
+            <p className="text-xs text-slate-500">{listings.length} listings</p>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs sm:text-sm">
               <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase">
                 <tr>
-                  <th className="text-left py-2.5 px-4">Listing</th>
                   <th className="text-left py-2.5 px-4">Product</th>
                   <th className="text-left py-2.5 px-4">Seller</th>
+                  <th className="text-left py-2.5 px-4">Price</th>
+                  <th className="text-left py-2.5 px-4">Stock</th>
                   <th className="text-left py-2.5 px-4">Status</th>
                   <th className="text-right py-2.5 px-4">Actions</th>
                 </tr>
@@ -269,19 +244,13 @@ export default function AdminProducts({ onBack }) {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="py-4 px-4 text-xs text-slate-500 text-center"
-                    >
+                    <td colSpan={6} className="py-4 text-center">
                       Loading…
                     </td>
                   </tr>
                 ) : listings.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={5}
-                      className="py-4 px-4 text-xs text-slate-500 text-center"
-                    >
+                    <td colSpan={6} className="py-4 text-center">
                       No listings found.
                     </td>
                   </tr>
@@ -291,39 +260,43 @@ export default function AdminProducts({ onBack }) {
                       key={l.listingId || idx}
                       className="hover:bg-slate-50/70"
                     >
-                      <td className="py-2.5 px-4 text-xs text-slate-800">
-                        {l.listingId || "—"}
+                      <td className="py-2.5 px-4">
+                        <span className="font-medium">
+                          {l.product?.name || "Unknown"}
+                        </span>
+                        <div className="text-[10px] text-slate-500">
+                          {l.product?.category || ""}
+                        </div>
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-slate-700">
-                        {l.productId || "—"}
+                      <td className="py-2.5 px-4">
+                        <span className="font-medium">
+                          {l.seller?.firstName} {l.seller?.lastName}
+                        </span>
+                        <div className="text-[10px] text-slate-500">
+                          {l.seller?.email || ""}
+                        </div>
                       </td>
-                      <td className="py-2.5 px-4 text-xs text-slate-700">
-                        {l.sellerId || "—"}
-                      </td>
-                      <td className="py-2.5 px-4 text-xs">
-                        {statusPill(l.status, l.isApproved)}
-                      </td>
-                      <td className="py-2.5 px-4 text-right text-xs">
+                      <td className="py-2.5 px-4">{l.price}</td>
+                      <td className="py-2.5 px-4">{l.stockQuantity}</td>
+                      <td className="py-2.5 px-4">{statusPill(l)}</td>
+                      <td className="py-2.5 px-4 text-right">
                         <div className="inline-flex gap-1">
                           <button
-                            type="button"
                             disabled={updatingId === l.listingId}
-                            onClick={() =>
-                              handleApprove(l.listingId, "approved")
-                            }
-                            className="px-2 py-1 rounded-full border border-emerald-200 text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
+                            onClick={() => handleToggleApproval(l)}
+                            className={`px-2 py-1 rounded-full text-[11px] text-white ${
+                              l.isApproved
+                                ? "bg-rose-600 hover:bg-rose-700"
+                                : "bg-emerald-600 hover:bg-emerald-700"
+                            } disabled:opacity-50`}
                           >
-                            Approve
+                            {l.isApproved ? "Reject" : "Approve"}
                           </button>
                           <button
-                            type="button"
-                            disabled={updatingId === l.listingId}
-                            onClick={() =>
-                              handleApprove(l.listingId, "rejected")
-                            }
-                            className="px-2 py-1 rounded-full border border-rose-200 text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                            onClick={() => setDetailsItem(l)}
+                            className="px-2 py-1 rounded-full text-[11px] bg-green-600 hover:bg-green-700 text-white"
                           >
-                            Reject
+                            Details
                           </button>
                         </div>
                       </td>
@@ -335,6 +308,209 @@ export default function AdminProducts({ onBack }) {
           </div>
         </section>
       </main>
+
+      {/* Details popup - form style */}
+      {detailsItem && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-40">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 p-5 space-y-4 overflow-y-auto max-h-[90vh]">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-slate-800">
+                Listing Details
+              </h2>
+              <button
+                type="button"
+                onClick={() => setDetailsItem(null)}
+                className="text-xs text-slate-500 hover:text-slate-700"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form className="space-y-3">
+              {/* Product */}
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  Product
+                </label>
+                <input
+                  type="text"
+                  value={detailsItem.product?.name || ""}
+                  readOnly
+                  className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                />
+              </div>
+
+              {/* Category */}
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  Category
+                </label>
+                <input
+                  type="text"
+                  value={detailsItem.product?.category || ""}
+                  readOnly
+                  className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                />
+              </div>
+
+              {/* Description */}
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  Description
+                </label>
+                <textarea
+                  value={detailsItem.product?.description || ""}
+                  readOnly
+                  rows={3}
+                  className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50 resize-none"
+                />
+              </div>
+
+              {/* Seller info */}
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  Seller
+                </label>
+                <input
+                  type="text"
+                  value={`${detailsItem.seller?.firstName || ""} ${
+                    detailsItem.seller?.lastName || ""
+                  }`}
+                  readOnly
+                  className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Email
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.seller?.email || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Phone
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.seller?.phone || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                  Address
+                </label>
+                <input
+                  type="text"
+                  value={detailsItem.seller?.address || ""}
+                  readOnly
+                  className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                />
+              </div>
+
+              {/* Listing info */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Price
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.price || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Total Price
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.totalPrice || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Commission
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.commissionAmount || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Stock
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.stockQuantity || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Status
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.isApproved ? "Approved" : "Pending"}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-600 mb-1">
+                    Warehouse
+                  </label>
+                  <input
+                    type="text"
+                    value={detailsItem.warehouseStatus || ""}
+                    readOnly
+                    className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs bg-slate-50"
+                  />
+                </div>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDetailsItem(null)}
+                  className="px-3 py-1.5 text-[11px] rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
+                >
+                  suspend
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailsItem(null)}
+                  className="px-4 py-1.5 text-[11px] rounded-full bg-emerald-600 text-white font-medium hover:bg-emerald-700"
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -344,12 +520,8 @@ function SummaryCard({ label, value, color }) {
     <div
       className={`rounded-2xl shadow-sm border border-slate-100 px-4 py-3 flex flex-col justify-between ${color}`}
     >
-      <p className="text-[11px] uppercase tracking-wide opacity-80">
-        {label}
-      </p>
-      <p className="mt-1 text-lg font-semibold">
-        {value}
-      </p>
+      <p className="text-[11px] uppercase tracking-wide opacity-80">{label}</p>
+      <p className="mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
 }
