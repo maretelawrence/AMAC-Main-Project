@@ -1,12 +1,12 @@
 import Sidebar from "../components/Sidebar.jsx";
+
 // src/pages/Dashboard.jsx
 export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
-  // default fallback
-
   return (
     <div className="min-h-screen flex bg-slate-50">
       {/* Sidebar */}
       <Sidebar user={user} activeView={activeView} onNavigate={onNavigate} />
+
       {/* Main column */}
       <div className="flex-1 flex flex-col">
         {/* Top bar */}
@@ -22,26 +22,16 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
               <p className="text-xs text-slate-500">
                 {user?.role === "admin" &&
                   "Overview of platform activity across users, auctions, and orders."}
-
                 {user?.role === "seller" &&
                   "Overview of your auctions, bids received, sales performance, and active listings."}
-
                 {user?.role === "buyer" &&
                   "Overview of your bids, saved auctions, purchase history, and current engagements."}
-
                 {user?.role === "warehouse" &&
                   "Overview of inventory, stored items, dispatch activities, and warehouse operations."}
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex flex-col items-end">
-                <span className="text-xs font-medium text-slate-800">
-                  {user?.role?.toUpperCase() || user.role}
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  {user?.email}
-                </span>
-              </div>
+              <UserChip user={user} />
               <button
                 onClick={onLogout}
                 className="px-3 py-1.5 text-xs sm:text-sm rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -52,10 +42,8 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
           </div>
         </header>
 
-        {/* Main content (unchanged) */}
+        {/* Main content */}
         <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
-          {/* === EVERYTHING BELOW IS 100% UNCHANGED === */}
-
           {/* Stat cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* ADMIN VIEW */}
@@ -231,17 +219,17 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
               </div>
 
               <div className="px-4 sm:px-6 py-6">
-                <div className="h-44 border border-dashed border-slate-200 rounded-xl flex items-center justify-center">
-                  <span className="text-xs text-slate-400">
-                    {user?.role === "admin"
-                      ? "Chart placeholder (global user stats)"
+                <ChartContainer
+                  title={
+                    user?.role === "admin"
+                      ? "Global user stats"
                       : user?.role === "seller"
-                      ? "Chart placeholder (seller auction performance)"
+                      ? "Seller auction performance"
                       : user?.role === "buyer"
-                      ? "Chart placeholder (buyer activity)"
-                      : "Chart placeholder (warehouse operations)"}
-                  </span>
-                </div>
+                      ? "Buyer activity"
+                      : "Warehouse operations"
+                  }
+                />
 
                 <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500">
                   {user?.role === "admin" && (
@@ -318,14 +306,8 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
                     ? "+5% vs last period"
                     : "+10% vs last week"}
                 </p>
-                <div className="h-20 border border-white/20 border-dashed rounded-xl flex items-center justify-center text-xs text-emerald-50/80">
-                  {user?.role === "admin"
-                    ? "Sales chart placeholder"
-                    : user?.role === "seller"
-                    ? "Seller sales chart placeholder"
-                    : user?.role === "buyer"
-                    ? "Bid activity chart placeholder"
-                    : "Warehouse operations chart placeholder"}
+                <div className="h-20 border border-white/20 border-dashed rounded-xl overflow-hidden bg-white/5">
+                  <MiniBarChart />
                 </div>
               </div>
 
@@ -362,12 +344,12 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
                 </p>
                 <div className="h-16 border border-dashed border-slate-200 rounded-xl flex items-center justify-center text-[11px] text-slate-400">
                   {user?.role === "admin"
-                    ? "Activity sparkline placeholder"
+                    ? "Activity sparkline coming soon"
                     : user?.role === "seller"
-                    ? "Seller listing sparkline placeholder"
+                    ? "Listing activity sparkline coming soon"
                     : user?.role === "buyer"
-                    ? "Bid activity sparkline placeholder"
-                    : "Warehouse activity sparkline placeholder"}
+                    ? "Bid activity sparkline coming soon"
+                    : "Warehouse activity sparkline coming soon"}
                 </div>
               </div>
             </div>
@@ -464,20 +446,32 @@ export default function Dashboard({ user, activeView, onLogout, onNavigate }) {
   );
 }
 
-/* Sidebar link */
-function SidebarLink({ label, active, onClick }) {
+/* Small profile chip in header */
+function UserChip({ user }) {
+  const role = user?.role || "User";
+  const initials =
+    (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`w-full flex items-center px-3 py-2 rounded-lg text-xs transition-colors ${
-        active
-          ? "bg-emerald-500 text-white shadow-sm"
-          : "text-emerald-50/80 hover:bg-emerald-600/80"
-      }`}
-    >
-      <span className="truncate">{label}</span>
-    </button>
+    <div className="flex items-center gap-2">
+      <div className="h-8 w-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-semibold overflow-hidden">
+        {user?.profileImage ? (
+          <img
+            src={user.profileImage}
+            alt="Profile"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          initials
+        )}
+      </div>
+      <div className="leading-tight hidden sm:block">
+        <p className="text-[11px] font-medium text-slate-800 truncate max-w-[140px]">
+          {user?.email || "admin@amacmarketplace.co.ke"}
+        </p>
+        <p className="text-[10px] text-slate-500">{role}</p>
+      </div>
+    </div>
   );
 }
 
@@ -507,5 +501,36 @@ function LegendDot({ color, label }) {
       <span className={`h-2 w-2 rounded-full ${color}`} />
       <span>{label}</span>
     </span>
+  );
+}
+
+/* Reusable chart container (real chart later) */
+function ChartContainer({ title }) {
+  return (
+    <div className="h-44 border border-dashed border-slate-200 rounded-xl flex flex-col bg-slate-50">
+      <div className="px-3 pt-2 pb-1 flex items-center justify-between">
+        <p className="text-[11px] font-medium text-slate-600">{title}</p>
+        <span className="text-[10px] text-slate-400">Chart coming soon</span>
+      </div>
+      <div className="flex-1 flex items-center justify-center text-[11px] text-slate-400">
+        Connect real data and charts here later.
+      </div>
+    </div>
+  );
+}
+
+/* Simple mini bar chart for the small card */
+function MiniBarChart() {
+  const bars = [40, 65, 55, 80, 50, 70, 60];
+  return (
+    <div className="flex items-end gap-1 w-full h-full px-3 py-2">
+      {bars.map((h, i) => (
+        <div
+          key={i}
+          className="flex-1 rounded-full bg-emerald-400/80"
+          style={{ height: `${h}%` }}
+        />
+      ))}
+    </div>
   );
 }
