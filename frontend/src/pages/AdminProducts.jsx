@@ -1,5 +1,7 @@
 // src/pages/AdminProducts.jsx
 import { useEffect, useState } from "react";
+import Modal from "../components/Modal";
+import AddProductForm from "../components/AddProductForm";
 
 export default function AdminProducts({ onBack }) {
   const [products, setProducts] = useState([]);
@@ -8,7 +10,8 @@ export default function AdminProducts({ onBack }) {
   const [error, setError] = useState("");
   const [updatingId, setUpdatingId] = useState(null);
 
-  const [detailsItem, setDetailsItem] = useState(null); // for popup
+  const [detailsItem, setDetailsItem] = useState(null);
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
@@ -46,6 +49,47 @@ export default function AdminProducts({ onBack }) {
     fetchData();
   }, []);
 
+  // UPDATED: Handle adding a new product according to API documentation
+  async function handleAddProduct(productData) {
+    try {
+      // Prepare JSON payload according to API spec
+      const payload = {
+        name: productData.name,
+        description: productData.description,
+        category: productData.category,
+        // Note: API doesn't accept price, stock, or image in this endpoint
+        // These might be handled differently in your backend
+      };
+
+      const res = await fetch("/api/add-product", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      
+      if (!res.ok) {
+        alert(data.error || data.message || "Failed to add product.");
+        return;
+      }
+
+      // Add new product to local state
+      if (data.product) {
+        setProducts((prev) => [data.product, ...prev]);
+      }
+      
+      setIsAddModalOpen(false);
+      alert(data.message || "Product added successfully!");
+      
+    } catch (err) {
+      console.error(err);
+      alert("Network error adding product.");
+    }
+  }
+
   async function handleToggleApproval(listing) {
     const newStatus = listing.isApproved ? "rejected" : "approved";
 
@@ -68,7 +112,6 @@ export default function AdminProducts({ onBack }) {
         return;
       }
 
-      // Update locally
       setListings((prev) =>
         prev.map((x) =>
           x.listingId === listing.listingId
@@ -112,27 +155,45 @@ export default function AdminProducts({ onBack }) {
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
       <header className="bg-gradient-to-r from-emerald-700 via-sky-700 to-slate-900 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
-          <div>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+          {/* Top row with back button */}
+          <div className="flex items-center justify-between mb-3">
             <p className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-black/20">
               Admin · Products
             </p>
-            <h1 className="mt-2 text-xl sm:text-2xl font-bold">
-              Products & listings
-            </h1>
-            <p className="text-xs sm:text-sm text-emerald-50 mt-1">
-              Manage master products and approve seller product listings.
-            </p>
-            {error && (
-              <p className="mt-1 text-[11px] text-amber-200">{error}</p>
-            )}
+            <button
+              onClick={onBack}
+              className="px-3 py-1.5 text-xs rounded-full bg-white/90 text-slate-800 border border-white/60 hover:bg-white shadow-sm transition-colors"
+            >
+              ← Back
+            </button>
           </div>
-          <button
-            onClick={onBack}
-            className="px-3 py-1.5 text-xs sm:text-sm rounded-full bg-white/90 text-slate-800 border border-white/60 hover:bg-white shadow-sm"
-          >
-            ← Back to admin dashboard
-          </button>
+
+          {/* Title and Add Product Button Row */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-bold">
+                Products & Listings
+              </h1>
+              <p className="text-xs sm:text-sm text-emerald-50 mt-1">
+                Manage master products and approve seller product listings.
+              </p>
+              {error && (
+                <p className="mt-1 text-[11px] text-amber-200">{error}</p>
+              )}
+            </div>
+
+            {/* Add Product Button */}
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center justify-center gap-2 bg-white text-emerald-700 px-5 py-2.5 rounded-xl hover:bg-emerald-50 transition-all shadow-lg hover:shadow-xl font-semibold text-sm whitespace-nowrap"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              </svg>
+              Add Product
+            </button>
+          </div>
         </div>
       </header>
 
@@ -168,6 +229,7 @@ export default function AdminProducts({ onBack }) {
             <h2 className="text-sm font-semibold text-slate-800">Products</h2>
             <p className="text-xs text-slate-500">{products.length} products</p>
           </div>
+          
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs sm:text-sm">
               <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase">
@@ -181,13 +243,13 @@ export default function AdminProducts({ onBack }) {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={3} className="py-4 px-4 text-center">
+                    <td colSpan={4} className="py-4 px-4 text-center">
                       Loading…
                     </td>
                   </tr>
                 ) : products.length === 0 ? (
                   <tr>
-                    <td colSpan={3} className="py-4 px-4 text-center">
+                    <td colSpan={4} className="py-4 px-4 text-center">
                       No products found.
                     </td>
                   </tr>
@@ -204,9 +266,8 @@ export default function AdminProducts({ onBack }) {
                           ? p.description.split(" ").slice(0, 4).join(" ") + "…"
                           : "—"}
                       </td>
-
                       <td className="py-2.5 px-4 text-slate-500">
-                        {p.productId?.slice(0, 5)}
+                        {p.productId?.slice(0, 8)}
                       </td>
                     </tr>
                   ))
@@ -309,7 +370,19 @@ export default function AdminProducts({ onBack }) {
         </section>
       </main>
 
-      {/* Details popup - form style */}
+      {/* Add Product Modal */}
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add New Product"
+      >
+        <AddProductForm
+          onSubmit={handleAddProduct}
+          onCancel={() => setIsAddModalOpen(false)}
+        />
+      </Modal>
+
+      {/* Listing Details popup */}
       {detailsItem && (
         <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-40">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md border border-slate-200 p-5 space-y-4 overflow-y-auto max-h-[90vh]">
