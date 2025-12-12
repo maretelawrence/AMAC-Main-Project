@@ -42,21 +42,77 @@ import WarehouseDispatch from "./pages/WarehouseDispatch";
 
 
 function App() {
-  const [screen, setScreen] = useState("landing");
+  const [screen, setScreen] = useState(() => {
+    // Initialize screen from localStorage or default to "landing"
+    return localStorage.getItem("currentScreen") || "landing";
+  });
   const [user, setUser] = useState(null);
-  const [selectedAuctionId, setSelectedAuctionId] = useState(null);
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
-  const [selectedBuyerOrderId, setSelectedBuyerOrderId] = useState(null);
+  const [selectedAuctionId, setSelectedAuctionId] = useState(() => {
+    const saved = localStorage.getItem("selectedAuctionId");
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [selectedOrderId, setSelectedOrderId] = useState(() => {
+    const saved = localStorage.getItem("selectedOrderId");
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [selectedBuyerOrderId, setSelectedBuyerOrderId] = useState(() => {
+    const saved = localStorage.getItem("selectedBuyerOrderId");
+    return saved ? JSON.parse(saved) : null;
+  });
 
+  // Load user on mount
   useEffect(() => {
     const stored = localStorage.getItem("user");
     if (stored) {
       const parsed = JSON.parse(stored);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(parsed);
-      setScreen("dashboard");
+    } else {
+      // If no user, go to landing
+      setScreen("landing");
+      localStorage.setItem("currentScreen", "landing");
     }
   }, []);
+
+  // Save screen to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("currentScreen", screen);
+  }, [screen]);
+
+  // Save selected IDs to localStorage
+  useEffect(() => {
+    if (selectedAuctionId) {
+      localStorage.setItem("selectedAuctionId", JSON.stringify(selectedAuctionId));
+    } else {
+      localStorage.removeItem("selectedAuctionId");
+    }
+  }, [selectedAuctionId]);
+
+  useEffect(() => {
+    if (selectedOrderId) {
+      localStorage.setItem("selectedOrderId", JSON.stringify(selectedOrderId));
+    } else {
+      localStorage.removeItem("selectedOrderId");
+    }
+  }, [selectedOrderId]);
+
+  useEffect(() => {
+    if (selectedBuyerOrderId) {
+      localStorage.setItem("selectedBuyerOrderId", JSON.stringify(selectedBuyerOrderId));
+    } else {
+      localStorage.removeItem("selectedBuyerOrderId");
+    }
+  }, [selectedBuyerOrderId]);
+
+  // Update your logout handler to clear screen state
+  const handleLogout = () => {
+    setUser(null);
+    localStorage.removeItem("user");
+    localStorage.removeItem("currentScreen");
+    localStorage.removeItem("selectedAuctionId");
+    localStorage.removeItem("selectedOrderId");
+    localStorage.removeItem("selectedBuyerOrderId");
+    setScreen("landing");
+  };
 
   if (screen === "landing") {
     return <Landing onLoginClick={() => setScreen("login")} />;
@@ -81,10 +137,19 @@ function App() {
         onBack={() => setScreen("dashboard")}
         activeView={screen}
         onNavigate={(view) => setScreen(view)}
-        onLogout={() => {
-          setUser(null);
-          localStorage.removeItem("user");
-          setScreen("landing");
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  if (screen === "profile") {
+    return (
+      <Profile
+        user={user}
+        onBack={() => setScreen("dashboard")}
+        onUserUpdate={(updated) => {
+          setUser(updated);
+          localStorage.setItem("user", JSON.stringify(updated));
         }}
       />
     );
@@ -110,11 +175,7 @@ function App() {
         onBack={() => setScreen("dashboard")}
         activeView={screen}
         onNavigate={(view) => setScreen(view)}
-        onLogout={() => {
-          setUser(null);
-          localStorage.removeItem("user");
-          setScreen("landing");
-        }}
+        onLogout={handleLogout}
         onViewAuction={(auctionId) => {
           setSelectedAuctionId(auctionId);
           setScreen("buyer-auction-details");
@@ -241,8 +302,6 @@ function App() {
       />
     );
   }
-
-  
   if (screen === "analytics-sales") {
     return (
       <SellerSalesAnalytics
@@ -337,8 +396,7 @@ function App() {
   }
 
   if (screen === "bank-details") {
-    // For now, treat as admin overview if role is admin;
-    // later you can branch to user-specific page.
+
     return <AdminBankDetails onBack={() => setScreen("dashboard")} />;
   }
 
@@ -377,20 +435,16 @@ function App() {
     );
   }
 
-
   // Default: dashboard
   return (
     <Dashboard
       user={user}
       activeView={screen}
       onNavigate={(view) => setScreen(view)}
-      onLogout={() => {
-        setUser(null);
-        localStorage.removeItem("user");
-        setScreen("landing");
-      }}
+      onLogout={handleLogout}
     />
   );
 }
 
 export default App;
+

@@ -1,14 +1,15 @@
 // src/pages/Profile.jsx
 import { useState, useEffect } from "react";
+import Modal from "../components/Modal";
 
 export default function Profile({ user, onBack, onUserUpdate }) {
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const role = user?.role || "User";
   const [form, setForm] = useState({
     firstName: user?.firstName || "",
     lastName: user?.lastName || "",
     username: user?.username || "",
     phone: user?.phone || "",
-    address: user?.address || "",
     profileImage: user?.profileImage || "",
   });
   const [previewImage, setPreviewImage] = useState(user?.profileImage || "");
@@ -19,7 +20,7 @@ export default function Profile({ user, onBack, onUserUpdate }) {
   const [resetError, setResetError] = useState("");
   const [resetting, setResetting] = useState(false);
 
-  // NEW: when `user` changes (after save), re-fill the form
+  // Re-fill form when user changes or modal opens
   useEffect(() => {
     if (!user) return;
     setForm({
@@ -27,11 +28,10 @@ export default function Profile({ user, onBack, onUserUpdate }) {
       lastName: user.lastName || "",
       username: user.username || "",
       phone: user.phone || "",
-      address: user.address || "",
       profileImage: user.profileImage || "",
     });
     setPreviewImage(user.profileImage || "");
-  }, [user]);
+  }, [user, isModalOpen]);
 
   const initials =
     (!previewImage &&
@@ -45,15 +45,39 @@ export default function Profile({ user, onBack, onUserUpdate }) {
     setSaveSuccess("");
   }
 
-  function handleImageFile(e) {
+  // Convert image to Base64 for storage
+  async function handleImageFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setPreviewImage(url);
-    // This is still only a session preview; it won’t persist after reload.
-    setForm((prev) => ({ ...prev, profileImage: url }));
+    
+    // Validate file size (max 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+      setSaveError('Image size must be less than 5MB');
+      return;
+    }
+    
+    // Validate file type
+    if (!file.type.startsWith('image/')) {
+      setSaveError('Please upload an image file');
+      return;
+    }
+    
+    // Show preview immediately
+    const previewUrl = URL.createObjectURL(file);
+    setPreviewImage(previewUrl);
     setSaveError("");
     setSaveSuccess("");
+    
+    // Convert to Base64
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result;
+      setForm((prev) => ({ ...prev, profileImage: base64String }));
+    };
+    reader.onerror = () => {
+      setSaveError('Failed to read image file');
+    };
+    reader.readAsDataURL(file);
   }
 
   async function handleSave(e) {
@@ -72,7 +96,6 @@ export default function Profile({ user, onBack, onUserUpdate }) {
       lastName: form.lastName,
       username: form.username,
       phone: form.phone,
-      address: form.address,
       profileImage: form.profileImage || undefined,
     };
 
@@ -87,9 +110,7 @@ export default function Profile({ user, onBack, onUserUpdate }) {
       let data = {};
       try {
         data = await res.json();
-      } catch {
-        // ignore JSON parse error if body is empty
-      }
+      } catch {}
 
       if (!res.ok) {
         setSaveError(data.error || "Failed to update profile.");
@@ -101,6 +122,12 @@ export default function Profile({ user, onBack, onUserUpdate }) {
       if (data.user && onUserUpdate) {
         onUserUpdate(data.user);
       }
+      
+      // Close modal after successful save
+      setTimeout(() => {
+        setIsModalOpen(false);
+        setSaveSuccess("");
+      }, 1500);
     } catch (err) {
       console.error(err);
       setSaveError("Network error updating profile.");
@@ -129,9 +156,7 @@ export default function Profile({ user, onBack, onUserUpdate }) {
       let data = {};
       try {
         data = await res.json();
-      } catch {
-        // ignore JSON parse error if body is empty
-      }
+      } catch {}
 
       if (!res.ok) {
         setResetError(data.error || "Error sending password reset email.");
@@ -155,11 +180,9 @@ export default function Profile({ user, onBack, onUserUpdate }) {
             <p className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-black/20">
               Account · Profile
             </p>
-            <h1 className="mt-2 text-xl sm:text-2xl font-bold">
-              My profile
-            </h1>
+            <h1 className="mt-2 text-xl sm:text-2xl font-bold">My profile</h1>
             <p className="text-xs sm:text-sm text-emerald-50 mt-1">
-              View and update your account details, role, and contact information.
+              View your account details and role information.
             </p>
           </div>
           {onBack && (
@@ -173,147 +196,187 @@ export default function Profile({ user, onBack, onUserUpdate }) {
         </div>
       </header>
 
-      {/* Main */}
+      {/* Main - Profile View */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-        {/* Top card */}
-        <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-center gap-4">
-            {previewImage ? (
-              <img
-                src={previewImage}
-                alt="Profile"
-                className="h-16 w-16 rounded-full object-cover border border-emerald-100"
-              />
-            ) : (
-              <div className="h-16 w-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-semibold">
-                {initials}
+        <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-4">
+              {user?.profileImage || previewImage ? (
+                <img
+                  src={user?.profileImage || previewImage}
+                  alt="Profile"
+                  className="h-20 w-20 rounded-full object-cover border-2 border-emerald-100"
+                />
+              ) : (
+                <div className="h-20 w-20 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl font-semibold">
+                  {initials}
+                </div>
+              )}
+              <div>
+                <p className="text-lg font-semibold text-slate-900">
+                  {user?.firstName && user?.lastName
+                    ? `${user.firstName} ${user.lastName}`
+                    : user?.email || "Unnamed user"}
+                </p>
+                <p className="text-sm text-slate-500">
+                  {user?.email || "No email on file"}
+                </p>
+                <p className="text-xs text-emerald-700 mt-1 inline-flex px-2 py-0.5 rounded-full bg-emerald-50">
+                  Role: {role}
+                </p>
               </div>
-            )}
-            <div>
-              <p className="text-sm font-semibold text-slate-900">
-                {(form.firstName || user?.firstName || "") +
-                  " " +
-                  (form.lastName || user?.lastName || "") || "Unnamed user"}
-              </p>
-              <p className="text-xs text-slate-500">
-                {user?.email || "No email on file"}
-              </p>
-              <p className="text-[11px] text-emerald-700 mt-0.5 inline-flex px-2 py-0.5 rounded-full bg-emerald-50">
-                Role: {role}
-              </p>
-              <p className="text-[11px] text-slate-500 mt-1">
-                Signed in as:{" "}
-                <span className="font-medium text-slate-800">
-                  {user?.email || "admin@amacmarketplace.co.ke"}
-                </span>
-              </p>
             </div>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="px-4 py-2 text-sm rounded-full bg-emerald-600 text-white font-medium hover:bg-emerald-700 shadow-sm"
+            >
+              Edit Profile
+            </button>
           </div>
-          <div className="text-xs text-slate-500 space-y-2">
-            <label className="block text-[11px] font-medium text-slate-600">
-              Change profile picture
-            </label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageFile}
-              className="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
-            />
+
+          {/* Profile Details Display */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+            <DetailItem label="Username" value={user?.username || "Not set"} />
+            <DetailItem label="Phone" value={user?.phone || "Not set"} />
+            <DetailItem label="Email" value={user?.email || "Not set"} />
           </div>
         </section>
+      </main>
 
-        {/* Editable form */}
-        <form
-          onSubmit={handleSave}
-          className="grid grid-cols-1 md:grid-cols-2 gap-4"
-        >
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-800">
-              Account details
-            </h2>
-            <div className="space-y-3 text-xs">
+      {/* Edit Modal */}
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+        <form onSubmit={handleSave} className="space-y-6">
+          <div className="space-y-4">
+            <div className="flex justify-center">
+              <div className="relative">
+                {previewImage ? (
+                  <img
+                    src={previewImage}
+                    alt="Profile preview"
+                    className="h-24 w-24 rounded-full object-cover border-2 border-emerald-200"
+                  />
+                ) : (
+                  <div className="h-24 w-24 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl font-semibold">
+                    {initials}
+                  </div>
+                )}
+                <label className="absolute bottom-0 right-0 bg-emerald-600 text-white rounded-full p-2 cursor-pointer hover:bg-emerald-700">
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                    />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                    />
+                  </svg>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageFile}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
                 label="First name"
                 name="firstName"
                 value={form.firstName}
                 onChange={handleChange}
+                placeholder="Enter first name"
               />
               <Field
                 label="Last name"
                 name="lastName"
                 value={form.lastName}
                 onChange={handleChange}
+                placeholder="Enter last name"
               />
               <Field
                 label="Username"
                 name="username"
                 value={form.username}
                 onChange={handleChange}
+                placeholder="Enter username"
               />
               <Field
                 label="Phone"
                 name="phone"
                 value={form.phone}
                 onChange={handleChange}
-              />
-              <Field
-                label="Address"
-                name="address"
-                value={form.address}
-                onChange={handleChange}
+                placeholder="Enter phone number"
               />
             </div>
-          </div>
 
-          <div className="space-y-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-amber-100 p-4 sm:p-5 space-y-2 text-xs text-slate-600">
-              <h2 className="text-sm font-semibold text-slate-800">
-                Security & password
-              </h2>
-              <p>
-                For security reasons, password changes are handled via email.
-                Use the button below to receive a password reset link.
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <h3 className="text-sm font-semibold text-slate-800 mb-2">
+                Password Reset
+              </h3>
+              <p className="text-xs text-slate-600 mb-3">
+                To change your password, request a reset email.
               </p>
               {resetError && (
-                <p className="text-[11px] text-red-600">{resetError}</p>
+                <p className="text-xs text-red-600 mb-2">{resetError}</p>
               )}
               {resetMsg && (
-                <p className="text-[11px] text-emerald-600">{resetMsg}</p>
+                <p className="text-xs text-emerald-600 mb-2">{resetMsg}</p>
               )}
               <button
                 type="button"
                 onClick={handleResetPassword}
                 disabled={resetting}
-                className="mt-1 inline-flex items-center px-3 py-1.5 rounded-full border border-slate-200 text-[11px] text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-60"
               >
-                {resetting ? "Sending reset email…" : "Send password reset email"}
+                {resetting ? "Sending..." : "Send reset email"}
               </button>
             </div>
           </div>
 
-          <div className="md:col-span-2 flex items-center justify-between pt-2">
-            <div className="text-[11px]">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+            <div className="text-xs">
               {saveError && <p className="text-red-600">{saveError}</p>}
               {saveSuccess && <p className="text-emerald-600">{saveSuccess}</p>}
             </div>
-            <button
-              type="submit"
-              disabled={saving}
-              className="px-4 py-2 text-xs sm:text-sm rounded-full bg-emerald-600 text-white font-medium hover:bg-emerald-700 disabled:opacity-60 shadow-sm"
-            >
-              {saving ? "Saving…" : "Save changes"}
-            </button>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 text-sm rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {saving ? "Saving..." : "Save changes"}
+              </button>
+            </div>
           </div>
         </form>
-      </main>
+      </Modal>
     </div>
   );
 }
 
-function Field({ label, name, value, onChange }) {
+function Field({ label, name, value, onChange, placeholder }) {
   return (
     <div>
-      <label className="block text-[11px] font-medium text-slate-600 mb-1">
+      <label className="block text-xs font-medium text-slate-700 mb-1">
         {label}
       </label>
       <input
@@ -321,8 +384,18 @@ function Field({ label, name, value, onChange }) {
         name={name}
         value={value}
         onChange={onChange}
-        className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        placeholder={placeholder}
+        className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
       />
+    </div>
+  );
+}
+
+function DetailItem({ label, value }) {
+  return (
+    <div>
+      <p className="text-xs text-slate-500 mb-1">{label}</p>
+      <p className="text-sm text-slate-900 font-medium">{value}</p>
     </div>
   );
 }
