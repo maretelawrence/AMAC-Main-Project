@@ -70,7 +70,7 @@ export default function AdminProducts({ onBack }) {
       });
 
       const data = await res.json();
-      
+
       if (!res.ok) {
         alert(data.error || data.message || "Failed to add product.");
         return;
@@ -80,10 +80,9 @@ export default function AdminProducts({ onBack }) {
       if (data.product) {
         setProducts((prev) => [data.product, ...prev]);
       }
-      
+
       setIsAddModalOpen(false);
       alert(data.message || "Product added successfully!");
-      
     } catch (err) {
       console.error(err);
       alert("Network error adding product.");
@@ -188,8 +187,18 @@ export default function AdminProducts({ onBack }) {
               onClick={() => setIsAddModalOpen(true)}
               className="flex items-center justify-center gap-2 bg-white text-emerald-700 px-5 py-2.5 rounded-xl hover:bg-emerald-50 transition-all shadow-lg hover:shadow-xl font-semibold text-sm whitespace-nowrap"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2.5}
+                  d="M12 4v16m8-8H4"
+                />
               </svg>
               Add Product
             </button>
@@ -229,7 +238,7 @@ export default function AdminProducts({ onBack }) {
             <h2 className="text-sm font-semibold text-slate-800">Products</h2>
             <p className="text-xs text-slate-500">{products.length} products</p>
           </div>
-          
+
           <div className="overflow-x-auto">
             <table className="min-w-full text-xs sm:text-sm">
               <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase">
@@ -294,6 +303,7 @@ export default function AdminProducts({ onBack }) {
             <table className="min-w-full text-xs sm:text-sm">
               <thead className="bg-slate-50 text-slate-500 text-[11px] uppercase">
                 <tr>
+                  <th className="text-left py-2.5 px-4">Image</th>
                   <th className="text-left py-2.5 px-4">Product</th>
                   <th className="text-left py-2.5 px-4">Seller</th>
                   <th className="text-left py-2.5 px-4">Price</th>
@@ -305,13 +315,13 @@ export default function AdminProducts({ onBack }) {
               <tbody className="divide-y divide-slate-100">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="py-4 text-center">
+                    <td colSpan={7} className="py-4 text-center">
                       Loading…
                     </td>
                   </tr>
                 ) : listings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-4 text-center">
+                    <td colSpan={7} className="py-4 text-center">
                       No listings found.
                     </td>
                   </tr>
@@ -321,6 +331,22 @@ export default function AdminProducts({ onBack }) {
                       key={l.listingId || idx}
                       className="hover:bg-slate-50/70"
                     >
+                      {/* Image */}
+                      <td className="py-2.5 px-4">
+                        {l.images && l.images.length > 0 ? (
+                          <img
+                            src={`data:${l.images[0].mimeType};base64,${l.images[0].base64}`}
+                            alt="Product"
+                            className="w-12 h-12 object-cover rounded-md"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 bg-slate-200 rounded-md flex items-center justify-center text-xs text-slate-500">
+                            N/A
+                          </div>
+                        )}
+                      </td>
+
+                      {/* Product */}
                       <td className="py-2.5 px-4">
                         <span className="font-medium">
                           {l.product?.name || "Unknown"}
@@ -329,6 +355,8 @@ export default function AdminProducts({ onBack }) {
                           {l.product?.category || ""}
                         </div>
                       </td>
+
+                      {/* Seller */}
                       <td className="py-2.5 px-4">
                         <span className="font-medium">
                           {l.seller?.firstName} {l.seller?.lastName}
@@ -337,9 +365,17 @@ export default function AdminProducts({ onBack }) {
                           {l.seller?.email || ""}
                         </div>
                       </td>
+
+                      {/* Price */}
                       <td className="py-2.5 px-4">{l.price}</td>
+
+                      {/* Stock */}
                       <td className="py-2.5 px-4">{l.stockQuantity}</td>
+
+                      {/* Status */}
                       <td className="py-2.5 px-4">{statusPill(l)}</td>
+
+                      {/* Actions */}
                       <td className="py-2.5 px-4 text-right">
                         <div className="inline-flex gap-1">
                           <button
